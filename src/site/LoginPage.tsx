@@ -70,7 +70,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
               alt="Pesawat penumpang terbang di atas awan pada siang hari"
               animate={{ y: [0, -12, 0], rotate: [0, -0.8, 0] }}
               transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-              className="w-full h-full drop-shadow-[0_30px_28px_rgba(20,28,71,0.28)]"
+              className="w-full h-full will-change-transform drop-shadow-[0_30px_28px_rgba(20,28,71,0.28)]"
             />
           </motion.div>
         </div>
@@ -97,7 +97,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
               alt="Pesawat penumpang terbang di atas awan pada siang hari"
               animate={{ y: [0, -8, 0], rotate: [0, -0.8, 0] }}
               transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-              className="w-full h-auto drop-shadow-[0_22px_20px_rgba(20,28,71,0.3)]"
+              className="w-full h-auto will-change-transform drop-shadow-[0_22px_20px_rgba(20,28,71,0.3)]"
             />
           </motion.div>
           {/* Tepi gelombang seperti Foto 3, di bawah panel */}

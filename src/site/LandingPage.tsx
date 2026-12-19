@@ -225,7 +225,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                 alt="Pesawat penumpang tampak depan saat terbang"
                 animate={{ y: [0, -7, 0] }}
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="w-full h-full object-contain drop-shadow-[0_24px_24px_rgba(20,28,71,0.18)]"
+                className="w-full h-full object-contain will-change-transform drop-shadow-[0_24px_24px_rgba(20,28,71,0.18)]"
               />
             </motion.div>
           </div>
@@ -235,7 +235,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.9, delay: d0 + 0.55, ease }}
-            className="relative z-10 -mt-8 sm:-mt-10 mx-auto max-w-[1000px] rounded-[28px] bg-white border border-cloud shadow-[0_30px_60px_-30px_rgba(20,28,71,0.35)] px-6 sm:px-10 pt-6 pb-8"
+            className="relative z-10 mt-6 sm:mt-8 mx-auto max-w-[1000px] rounded-[28px] bg-white border border-cloud shadow-[0_30px_60px_-30px_rgba(20,28,71,0.35)] px-6 sm:px-10 pt-6 pb-8"
           >
             <div className="flex justify-center">
               <div className="inline-flex p-1 rounded-full bg-mist overflow-x-auto zf-noscrollbar max-w-full">

@@ -6,7 +6,6 @@ import {
   Armchair,
   Dna,
   Gauge,
-  LayoutGrid,
   Luggage,
   Plane,
   Rows3,
@@ -14,6 +13,7 @@ import {
   Users,
 } from "lucide-react";
 import { Brand } from "./Brand";
+import { NavUnderline } from "./NavUnderline";
 import { IntroSplash, INTRO_DURATION } from "./IntroSplash";
 import { CabinSeatMap } from "./CabinSeatMap";
 import { AisleSimulation } from "./AisleSimulation";
@@ -101,25 +101,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
   const { scrollY } = useScroll();
   const heroImgY = useTransform(scrollY, [0, 700], [0, 40]);
   
+  const [hoverNav, setHoverNav] = useState<string | null>(null);
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <div className="bg-white text-ink antialiased">
       {intro && <IntroSplash targetRef={brandRef} onDone={finishIntro} />}
-      {/* Bilah utilitas atas (Foto 1) */}
-      <div className="bg-mist text-[13px] text-muted">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 h-11 grid grid-cols-3 items-center">
-          <LayoutGrid className="w-4 h-4 text-ink/50" aria-hidden />
-          <div className="hidden md:flex justify-center gap-9">
-            <button onClick={() => go("cara-kerja")} className="hover:text-ink transition-colors cursor-pointer">Panduan</button>
-            <span className="text-ink/70">Prototipe Riset · LOGIKA UI 2026</span>
-          </div>
-          <div className="col-start-3 flex justify-end gap-8">
-            <button onClick={onLogin} className="hover:text-ink transition-colors cursor-pointer">Masuk Teknisi</button>
-          </div>
-        </div>
-      </div>
-
       {/* Navigasi utama */}
       <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-md">
         <div className="mx-auto max-w-7xl px-6 lg:px-10 h-[84px] flex items-center justify-between">
@@ -128,16 +115,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
               <Brand iconRef={brandRef} />
             </span>
           </button>
-          <nav className="hidden lg:flex items-center gap-11 text-[15px]">
+          <nav
+            className="hidden lg:flex items-center gap-11 text-[15px]"
+            onMouseLeave={() => setHoverNav(null)}
+          >
             {NAV.map((n, i) => (
               <button
                 key={n.id}
                 onClick={() => go(n.id)}
-                className={`relative cursor-pointer transition-colors ${i === 0 ? "text-ink font-medium" : "text-muted hover:text-ink"}`}
+                onMouseEnter={() => setHoverNav(n.id)}
+                onFocus={() => setHoverNav(n.id)}
+                onBlur={() => setHoverNav(null)}
+                className={`relative py-1 cursor-pointer transition-colors ${
+                  i === 0 || hoverNav === n.id ? "text-ink" : "text-muted"
+                } ${i === 0 ? "font-medium" : ""}`}
               >
                 {n.label}
-                {i === 0 && (
-                  <span className="absolute left-1/2 -translate-x-1/2 -bottom-3 flex gap-[3px]">
+                {hoverNav === n.id && <NavUnderline layoutId="landing-nav-line" />}
+                {i === 0 && hoverNav === null && (
+                  <span className="absolute left-1/2 -translate-x-1/2 -bottom-2.5 flex gap-[3px]">
                     {[0, 1, 2, 3].map((d) => (
                       <i key={d} className="w-[3px] h-[3px] rounded-full bg-ink inline-block" />
                     ))}
@@ -377,26 +373,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
             whileInView={{ scale: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 1.8, ease }}
-            src={photo("clouds-sea.webp")}
+            src={photo("cara-kerja.webp")}
             alt=""
-            className="absolute inset-0 w-full h-full object-cover"
+            className="absolute inset-0 w-full h-full object-cover object-[70%_40%]"
           />
-          <motion.div
-            initial={{ x: "35%", opacity: 0 }}
-            whileInView={{ x: "0%", opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 2.2, ease }}
-            className="absolute right-[-6%] top-[14%] w-[58%] hidden md:block z-[1]"
-          >
-            <motion.img
-              src={photo("plane-side.webp")}
-              alt="Pesawat penumpang terbang di atas awan"
-              animate={{ y: [0, -10, 0] }}
-              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-              className="w-full h-auto drop-shadow-[0_24px_24px_rgba(20,28,71,0.25)]"
-            />
-          </motion.div>
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-900/95 via-brand-800/65 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-r from-brand-900/95 via-brand-900/75 via-45% to-transparent" />
           <div className="relative z-[2]">
           <div className="relative px-8 sm:px-14 py-14 max-w-2xl">
             <Eyebrow tone="light">Dari Gerbang ke Kursi</Eyebrow>
@@ -482,8 +463,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
       <section className="px-4 sm:px-6 pb-16">
         <motion.div {...reveal} className="relative mx-auto max-w-[1320px] rounded-[32px] overflow-hidden bg-brand-900 text-white grid md:grid-cols-[1fr_1.3fr_auto] items-center">
           <div className="relative h-44 md:h-full min-h-[180px] overflow-hidden">
-            <img src={photo("clouds-sea.webp")} alt="" className="absolute inset-0 w-full h-full object-cover" />
-            <img src={photo("plane-side.webp")} alt="" className="absolute left-[6%] top-[18%] w-[96%] h-auto" />
+            <motion.img
+              initial={{ scale: 1.15, x: -20 }}
+              whileInView={{ scale: 1.02, x: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 2, ease }}
+              src={photo("siap-menguji.webp")}
+              alt="Pesawat penumpang terbang menembus langit biru"
+              className="absolute inset-0 w-full h-full object-cover object-[12%_55%]"
+            />
             <div className="absolute inset-0 bg-gradient-to-r from-transparent to-brand-900" />
           </div>
           <div className="px-8 py-8">
@@ -500,17 +488,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
         </motion.div>
       </section>
 
-      <footer className="border-t border-cloud">
-        <div className="mx-auto max-w-7xl px-6 lg:px-10 py-10 flex flex-col md:flex-row items-center justify-between gap-6">
-          <Brand />
-          <nav className="flex flex-wrap justify-center gap-8 text-sm text-muted">
-            {NAV.map((n) => (
-              <button key={n.id} onClick={() => go(n.id)} className="hover:text-ink cursor-pointer transition-colors">{n.label}</button>
-            ))}
-          </nav>
-          <span className="text-xs text-muted">© 2026 ZoneFlow · Prototipe riset LOGIKA UI 2026</span>
-        </div>
-      </footer>
     </div>
   );
 };

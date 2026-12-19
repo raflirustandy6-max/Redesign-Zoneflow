@@ -102,17 +102,8 @@ const NavLinks: React.FC<{
               <Check className="w-3 h-3" />
             </motion.span>
           )}
-          {hover === item.id && <NavUnderline layoutId={mobile ? "tech-line-m" : "tech-line"} />}
-          {isActive && hover === null && (
-            <motion.span
-              layoutId={mobile ? "tech-dots-m" : "tech-dots"}
-              transition={{ type: "spring", stiffness: 420, damping: 34 }}
-              className="absolute left-1/2 -translate-x-1/2 -bottom-3 flex gap-[3px]"
-            >
-              {[0, 1, 2, 3].map((d) => (
-                <i key={d} className="w-[3px] h-[3px] rounded-full bg-ink inline-block" />
-              ))}
-            </motion.span>
+          {(hover ?? activeTab) === item.id && (
+            <NavUnderline layoutId={mobile ? "tech-line-m" : "tech-line"} />
           )}
         </button>
       );

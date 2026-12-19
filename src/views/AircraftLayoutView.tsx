@@ -9,6 +9,7 @@ import {
   Layers,
   ChevronLeft,
   ChevronRight,
+  DoorOpen,
 } from "lucide-react";
 import {
   AIRCRAFT_LAYOUTS,
@@ -436,8 +437,8 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
               {/* Lorong Tunggal Tengah */}
               <div className="py-2 px-3 rounded-xl bg-slate-950 border border-slate-800 flex flex-col gap-1">
                 <div className="flex items-center justify-between text-[10px] text-slate-400">
-                  <span className="font-semibold text-emerald-400">
-                    → PINTU BOARDING DEPAN (Baris 1)
+                  <span className="font-semibold text-emerald-400 inline-flex items-center gap-1">
+                    <DoorOpen className="w-3 h-3" /> PINTU BOARDING DEPAN (Baris 1)
                   </span>
                   <span className="font-mono text-[#9CC4EA]">
                     LORONG TUNGGAL (BARIS 1 S/D {selectedLayout.nRows})

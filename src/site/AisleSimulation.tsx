@@ -104,7 +104,7 @@ export const AisleSimulation: React.FC<{ className?: string }> = ({ className = 
     <div className={className}>
       <svg ref={ref} viewBox={`0 0 ${width} 214`} className="w-full h-auto" role="img" aria-label="Ilustrasi penumpang boarding di lorong kabin">
         <rect x={X0 - 14} y={aisleY - 6} width={ROWS * PITCH + 6} height={24} rx={6} fill="#EEF1FB" />
-        <text x={2} y={aisleY - 12} fontSize={10} fill="#6B7280" fontWeight={600}>PINTU ▸</text>
+        <text x={2} y={aisleY - 12} fontSize={10} fill="#6B7280" fontWeight={600}>PINTU</text>
         {Array.from({ length: ROWS }).map((_, r) =>
           SEATS.map((s) => {
             const on = seated.has(`${r}${s}`);

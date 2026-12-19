@@ -12,7 +12,7 @@ import {
   Check,
   Users,
 } from "lucide-react";
-import { ElzoBubble, mascotSrc } from "./Elzo";
+import { ElzoBubble, ELZO_SHOW_MS, mascotSrc, useElzoVisible } from "./Elzo";
 import { BrandMark } from "./BrandMark";
 import { Brand } from "./Brand";
 import { NavUnderline } from "./NavUnderline";
@@ -112,6 +112,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
   // Pesawat hero hanya "melayang" saat area hero terlihat (hemat kerja saat sudah di-scroll jauh).
   const heroRef = useRef<HTMLDivElement>(null);
   const heroInView = useInView(heroRef, { margin: "100px 0px" });
+  // Elzo menyapa sebentar setelah muncul, lalu menghilang agar hero tetap bersih.
+  const elzoVisible = useElzoVisible(ELZO_SHOW_MS, (d0 + 1.3) * 1000);
   
   const [hoverNav, setHoverNav] = useState<string | null>(null);
   const [activeNav, setActiveNav] = useState<string>("beranda");
@@ -233,26 +235,38 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
               />
             </motion.div>
 
-            {/* Maskot Elzo berdiri di atas ujung sayap kiri, melambai menyapa pengunjung */}
-            <motion.div
-              initial={{ opacity: 0, y: 40, scale: 0.6 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ type: "spring", stiffness: 240, damping: 14, delay: d0 + 1.3 }}
-              className="pointer-events-none absolute z-[2] left-[-6.5%] top-[-4%] w-[21%] origin-bottom"
-            >
-              <img
-                src={mascotSrc("elzo-sambut-lambai.svg")}
-                alt="Elzo, maskot elang ZoneFlow, melambai menyapa pengunjung"
-                className="block w-full h-auto drop-shadow-[0_12px_14px_rgba(20,28,71,0.22)]"
-              />
-            </motion.div>
-            <div className="hidden xl:block absolute z-[2] left-[-3.8%] top-[-26%]">
-              <ElzoBubble delay={d0 + 1.9}>
-                Halo! Aku Elzo. Yuk cari urutan
-                <br />
-                boarding tercepat!
-              </ElzoBubble>
-            </div>
+            {/* Maskot Elzo berdiri di atas ujung sayap kiri, melambai menyapa lalu menghilang sendiri */}
+            <AnimatePresence>
+              {elzoVisible && (
+                <motion.div
+                  key="elzo-sambut"
+                  initial={{ opacity: 0, y: 40, scale: 0.6 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 30, scale: 0.7, transition: { duration: 0.45, ease: [0.4, 0, 0.2, 1] } }}
+                  transition={{ type: "spring", stiffness: 240, damping: 14, delay: d0 + 1.3 }}
+                  className="pointer-events-none absolute z-[2] left-[-6.5%] top-[-4%] w-[21%] origin-bottom"
+                >
+                  <img
+                    src={mascotSrc("elzo-sambut-lambai.svg")}
+                    alt="Elzo, maskot elang ZoneFlow, melambai menyapa pengunjung"
+                    className="block w-full h-auto drop-shadow-[0_12px_14px_rgba(20,28,71,0.22)]"
+                  />
+                </motion.div>
+              )}
+              {elzoVisible && (
+                <motion.div
+                  key="elzo-sapa"
+                  exit={{ opacity: 0, scale: 0.8, transition: { duration: 0.3 } }}
+                  className="hidden xl:block absolute z-[2] left-[-3.8%] top-[-26%] origin-bottom-left"
+                >
+                  <ElzoBubble delay={d0 + 1.9}>
+                    Halo! Aku Elzo. Yuk cari urutan
+                    <br />
+                    boarding tercepat!
+                  </ElzoBubble>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Kartu pratinjau simulasi (pengganti kartu pencarian Foto 1) */}

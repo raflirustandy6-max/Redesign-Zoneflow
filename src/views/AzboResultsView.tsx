@@ -235,6 +235,7 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
           <ElzoStatus
             key="elzo-terbang"
             pose="terbang"
+            autoHide={false}
             className="pt-2"
             message={<>Sedang menguji 12 metode boarding<span className="zf-dots" /></>}
           />
@@ -497,6 +498,7 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
           {/* Maskot Elzo merayakan di ruang kosong di bawah angka statistik */}
           <ElzoStatus
             pose="rayakan"
+            autoHide={false}
             bubbleTone="glass"
             imgClassName="w-36 sm:w-44"
             message="Ketemu! Ini yang tercepat."

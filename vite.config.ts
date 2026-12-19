@@ -8,7 +8,11 @@ import {fileURLToPath} from 'url';
 import {defineConfig, loadEnv, Plugin} from 'vite';
 
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
-const GITHUB_PAGES_BASE = '/zoneflow-boarding-simulation/';
+// GitHub Pages melayani situs di /<nama-repo>/. Di GitHub Actions nama repo diambil
+// otomatis dari GITHUB_REPOSITORY; di lokal tetap memakai path bawaan.
+const GITHUB_PAGES_BASE = process.env.GITHUB_REPOSITORY
+  ? `/${process.env.GITHUB_REPOSITORY.split('/')[1]}/`
+  : '/zoneflow-boarding-simulation/';
 
 function ensurePyodidePublicAssets(): void {
   const srcDir = path.resolve(rootDir, 'node_modules/pyodide');

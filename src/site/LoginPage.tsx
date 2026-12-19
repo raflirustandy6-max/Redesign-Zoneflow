@@ -75,21 +75,52 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
           </motion.div>
         </div>
 
+        {/* Versi ponsel & tablet: panel langit di atas dengan pesawat utuh melintas */}
+        <div className="lg:hidden relative h-[44vh] min-h-[290px] max-h-[460px] sm:h-[48vh] overflow-hidden">
+          <motion.img
+            src={photo("login-sky-mobile.webp")}
+            alt=""
+            initial={{ scale: 1.12, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            transition={{ duration: 1.4, ease }}
+            className="absolute inset-0 w-full h-full object-cover object-[50%_45%]"
+          />
+          <div className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-brand-900/45 to-transparent" />
+          <motion.div
+            initial={{ opacity: 0, x: "30%", y: "-6%" }}
+            animate={{ opacity: 1, x: "0%", y: "0%" }}
+            transition={{ duration: 1.6, delay: 0.3, ease }}
+            className="absolute right-[-7%] sm:right-[-3%] top-[30%] sm:top-[24%] w-[100%] sm:w-[92%] pointer-events-none"
+          >
+            <motion.img
+              src={photo("login-plane-mobile.webp")}
+              alt="Pesawat penumpang terbang di atas awan pada siang hari"
+              animate={{ y: [0, -8, 0], rotate: [0, -0.8, 0] }}
+              transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+              className="w-full h-auto drop-shadow-[0_22px_20px_rgba(20,28,71,0.3)]"
+            />
+          </motion.div>
+          {/* Tepi gelombang seperti Foto 3, di bawah panel */}
+          <svg viewBox="0 0 400 48" preserveAspectRatio="none" className="absolute -bottom-px left-0 w-full h-12 text-[#E2E9F1]" aria-hidden>
+            <path d="M0 30 C 70 6, 140 46, 210 26 S 340 2, 400 22 L400 48 L0 48 Z" fill="currentColor" />
+          </svg>
+        </div>
+
         {/* Kembali ke beranda */}
         <button
           onClick={onBack}
-          className="absolute top-6 right-6 sm:top-8 sm:right-10 z-20 inline-flex items-center gap-2 h-10 px-4 rounded-full text-sm font-medium cursor-pointer transition-colors text-ink lg:text-white bg-white/70 lg:bg-white/15 hover:bg-white lg:hover:bg-white/25 backdrop-blur"
+          className="absolute top-4 right-4 sm:top-8 sm:right-10 z-20 inline-flex items-center gap-2 h-10 px-4 rounded-full text-sm font-medium cursor-pointer transition-colors text-white bg-white/20 hover:bg-white/30 border border-white/30 backdrop-blur"
         >
           <ArrowLeft className="w-4 h-4" /> Beranda
         </button>
 
         {/* Konten kiri */}
-        <div className="relative z-10 min-h-[inherit] flex flex-col px-6 sm:px-12 lg:px-16 pt-7 sm:pt-9 pb-10 lg:w-[50%]">
+        <div className="relative z-10 lg:min-h-[inherit] flex flex-col px-6 sm:px-12 lg:px-16 -mt-2 lg:mt-0 pt-2 lg:pt-9 pb-10 w-full sm:max-w-[600px] sm:mx-auto lg:mx-0 lg:max-w-none lg:w-[50%]">
           <button onClick={onBack} className="self-start cursor-pointer" aria-label="Kembali ke beranda">
             <Brand subtitle="Ruang Kendali Teknisi" animated delay={0.25} />
           </button>
 
-          <div className="mt-14 lg:mt-[9vh]">
+          <div className="mt-7 sm:mt-10 lg:mt-[9vh]">
             <motion.p
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
@@ -98,7 +129,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
             >
               Satu Kabin, Banyak Kemungkinan
             </motion.p>
-            <h1 className="mt-2 font-display uppercase leading-[0.92] tracking-[0.005em] text-[56px] sm:text-[76px] lg:text-[88px]">
+            <h1 className="mt-2 font-display uppercase leading-[0.92] tracking-[0.005em] text-[48px] sm:text-[72px] lg:text-[88px]">
               {["Masuk ke", "Ruang Teknisi"].map((line, i) => (
                 <span key={line} className="block overflow-hidden">
                   <motion.span
@@ -118,7 +149,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.6, ease }}
-            className="mt-10 w-full max-w-[420px]"
+            className="mt-8 lg:mt-10 w-full max-w-[420px]"
           >
             <div className="flex gap-1">
               {(
@@ -220,24 +251,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
             </motion.div>
           </motion.div>
 
-          {/* Pesawat versi ponsel */}
-          <motion.div
-            initial={{ x: 80, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ duration: 1.4, delay: 0.5, ease }}
-            className="lg:hidden mt-auto pt-10"
-          >
-            <div className="relative rounded-3xl overflow-hidden h-56">
-              <img src={photo("clouds-sea.webp")} alt="" className="absolute inset-0 w-full h-full object-cover" />
-              <motion.img
-                src={photo("plane-side.webp")}
-                alt="Pesawat penumpang terbang di atas awan"
-                animate={{ y: [0, -8, 0] }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="absolute left-[4%] top-[16%] w-[110%] max-w-none h-auto drop-shadow-[0_20px_20px_rgba(20,28,71,0.25)]"
-              />
-            </div>
-          </motion.div>
         </div>
       </motion.div>
     </div>

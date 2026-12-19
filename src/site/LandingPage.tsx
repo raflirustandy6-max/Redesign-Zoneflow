@@ -7,11 +7,11 @@ import {
   Dna,
   Gauge,
   Luggage,
-  Plane,
   Rows3,
   Shuffle,
   Users,
 } from "lucide-react";
+import { BrandMark } from "./BrandMark";
 import { Brand } from "./Brand";
 import { NavUnderline } from "./NavUnderline";
 import { IntroSplash, INTRO_DURATION } from "./IntroSplash";
@@ -233,7 +233,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
 
             <div className="mt-7 grid grid-cols-2 lg:grid-cols-[repeat(4,1fr)_auto] gap-x-6 gap-y-6 items-center">
               {[
-                { icon: Plane, label: "Pesawat", value: SHORT_NAME[active.id] },
+                { icon: BrandMark, label: "Pesawat", value: SHORT_NAME[active.id] },
                 { icon: Users, label: "Penumpang", value: `${active.capacity} orang` },
                 { icon: Armchair, label: "Susunan Kursi", value: `${active.seatConfiguration} · ${active.nRows} baris` },
                 { icon: Luggage, label: "Bawa Bagasi", value: "Atur 0–100%" },
@@ -293,7 +293,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
               <div className="absolute -left-10 -bottom-20 w-72 h-72 rounded-full bg-sky/25 blur-3xl" />
               <CabinSeatMap rows={30} left={["A", "B", "C"]} right={["D", "E", "F"]} playing className="relative w-full h-auto" />
               <div className="absolute top-5 left-5 inline-flex items-center gap-3 rounded-2xl bg-white/12 backdrop-blur px-4 py-3 text-white border border-white/15">
-                <Plane className="w-5 h-5 text-sky" />
+                <BrandMark className="w-5 h-5 text-sky" />
                 <span className="text-sm leading-tight">Kabin<br />Lorong Tunggal</span>
               </div>
               <div className="absolute bottom-5 right-5 rounded-2xl bg-white px-4 py-3 text-ink shadow-lg">

@@ -12,6 +12,7 @@ import {
   Check,
   Users,
 } from "lucide-react";
+import { ElzoBubble, mascotSrc } from "./Elzo";
 import { BrandMark } from "./BrandMark";
 import { Brand } from "./Brand";
 import { NavUnderline } from "./NavUnderline";
@@ -231,6 +232,27 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                 className="w-full h-full object-contain will-change-transform drop-shadow-[0_24px_24px_rgba(20,28,71,0.18)]"
               />
             </motion.div>
+
+            {/* Maskot Elzo berdiri di atas ujung sayap kiri, melambai menyapa pengunjung */}
+            <motion.div
+              initial={{ opacity: 0, y: 40, scale: 0.6 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ type: "spring", stiffness: 240, damping: 14, delay: d0 + 1.3 }}
+              className="pointer-events-none absolute z-[2] left-[-6.5%] top-[-4%] w-[21%] origin-bottom"
+            >
+              <img
+                src={mascotSrc("elzo-sambut-lambai.svg")}
+                alt="Elzo, maskot elang ZoneFlow, melambai menyapa pengunjung"
+                className="block w-full h-auto drop-shadow-[0_12px_14px_rgba(20,28,71,0.22)]"
+              />
+            </motion.div>
+            <div className="hidden xl:block absolute z-[2] left-[-3.8%] top-[-26%]">
+              <ElzoBubble delay={d0 + 1.9}>
+                Halo! Aku Elzo. Yuk cari urutan
+                <br />
+                boarding tercepat!
+              </ElzoBubble>
+            </div>
           </div>
 
           {/* Kartu pratinjau simulasi (pengganti kartu pencarian Foto 1) */}

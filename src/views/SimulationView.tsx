@@ -10,6 +10,7 @@ import {
   Cpu,
   ShieldCheck,
 } from "lucide-react";
+import { ElzoStatus } from "../site/Elzo";
 import { BrandMark } from "../site/BrandMark";
 import {
   AircraftLayoutConfig,
@@ -510,6 +511,14 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
           </button>
         </div>
       </div>
+
+      {/* Maskot Elzo menemani selama simulasi berjalan */}
+      {isEvaluating && (
+        <ElzoStatus
+          pose="terbang"
+          message={<>Sedang menguji 12 metode boarding<span className="zf-dots" /></>}
+        />
+      )}
     </div>
   );
 };

@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { motion, useAnimationControls } from "motion/react";
+import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, UserRound } from "lucide-react";
 import { Brand } from "./Brand";
+import { mascotSrc } from "./Elzo";
 import { DEMO_ACCOUNT, verifyTechnician } from "./auth";
 
 interface LoginPageProps {
@@ -12,12 +13,78 @@ interface LoginPageProps {
 const ease = [0.22, 1, 0.36, 1] as const;
 const photo = (name: string) => `${import.meta.env.BASE_URL}assets/photos/${name}`;
 
+/**
+ * Maskot Elzo yang duduk menunggangi pesawat, melambai dengan mata tersenyum.
+ * Saat kata sandi salah, Elzo berubah marah dan meminta pengguna login ulang.
+ */
+const ElzoRider: React.FC<{ className: string; delay: number; angry: boolean; shakeKey: number; bubbleClassName: string }> = ({
+  className,
+  delay,
+  angry,
+  shakeKey,
+  bubbleClassName,
+}) => (
+  <motion.div
+    initial={{ opacity: 0, y: -40, scale: 0.6 }}
+    animate={{ opacity: 1, y: 0, scale: 1 }}
+    transition={{ type: "spring", stiffness: 260, damping: 14, delay }}
+    className={`absolute origin-bottom ${className}`}
+  >
+    <motion.div
+      key={shakeKey}
+      animate={angry ? { x: [0, -7, 7, -5, 5, -2, 0] } : { x: 0 }}
+      transition={{ duration: 0.5, ease: "easeInOut" }}
+    >
+      <motion.div
+        animate={angry ? { y: [0, -2, 0], rotate: [0, 1.5, 0] } : { y: [0, -4, 0], rotate: [0, -2, 0] }}
+        transition={{ duration: angry ? 0.7 : 1.6, repeat: Infinity, ease: "easeInOut" }}
+        className="relative origin-bottom drop-shadow-[0_8px_8px_rgba(20,28,71,0.25)]"
+      >
+        <motion.img
+          src={mascotSrc("elzo-naik-pesawat.svg")}
+          alt={angry ? "" : "Elzo, maskot elang ZoneFlow, duduk menunggangi pesawat sambil melambaikan sayap"}
+          animate={{ opacity: angry ? 0 : 1 }}
+          transition={{ duration: 0.2 }}
+          className="block w-full h-auto"
+        />
+        <motion.img
+          src={mascotSrc("elzo-marah-naik-pesawat.svg")}
+          alt={angry ? "Elzo marah karena kata sandi salah" : ""}
+          initial={false}
+          animate={{ opacity: angry ? 1 : 0 }}
+          transition={{ duration: 0.2 }}
+          className="absolute inset-0 w-full h-auto"
+        />
+      </motion.div>
+    </motion.div>
+    <AnimatePresence>
+      {angry && (
+        <motion.div
+          key={`bubble-${shakeKey}`}
+          role="alert"
+          initial={{ opacity: 0, scale: 0.6, y: 8 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          exit={{ opacity: 0, scale: 0.8 }}
+          transition={{ type: "spring", stiffness: 380, damping: 20, delay: 0.15 }}
+          className={`absolute w-max rounded-2xl bg-white text-ink font-semibold leading-snug shadow-[0_12px_28px_-10px_rgba(20,28,71,0.45)] border-2 border-[#F3B4B4] origin-bottom-left ${bubbleClassName}`}
+        >
+          Hei! Kata sandinya salah.
+          <br />
+          Login ulang dengan benar, ya!
+        </motion.div>
+      )}
+    </AnimatePresence>
+  </motion.div>
+);
+
 export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
   const [tab, setTab] = useState<"masuk" | "bantuan">("masuk");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [angryTries, setAngryTries] = useState(0);
+  const [angry, setAngry] = useState(false);
   const [busy, setBusy] = useState(false);
   const shake = useAnimationControls();
 
@@ -25,6 +92,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
     e.preventDefault();
     if (busy) return;
     setError(null);
+    setAngry(false);
     if (!username.trim() || !password) {
       setError("Isi nama pengguna dan kata sandi terlebih dahulu.");
       shake.start({ x: [0, -8, 8, -5, 5, 0], transition: { duration: 0.4 } });
@@ -37,6 +105,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
     } else {
       setBusy(false);
       setError("Nama pengguna atau kata sandi salah.");
+      setAngry(true);
+      setAngryTries((n) => n + 1);
       shake.start({ x: [0, -8, 8, -5, 5, 0], transition: { duration: 0.4 } });
     }
   };
@@ -65,13 +135,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
             transition={{ duration: 1.8, delay: 0.35, ease }}
             className="absolute inset-0 z-[5] pointer-events-none"
           >
-            <motion.img
-              src={photo("login-plane.webp")}
-              alt="Pesawat penumpang terbang di atas awan pada siang hari"
+            <motion.div
               animate={{ y: [0, -12, 0], rotate: [0, -0.8, 0] }}
               transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-              className="w-full h-full will-change-transform drop-shadow-[0_30px_28px_rgba(20,28,71,0.28)]"
-            />
+              className="relative w-full h-full will-change-transform"
+            >
+              <img
+                src={photo("login-plane.webp")}
+                alt="Pesawat penumpang terbang di atas awan pada siang hari"
+                className="w-full h-full drop-shadow-[0_30px_28px_rgba(20,28,71,0.28)]"
+              />
+              <ElzoRider className="left-[20.7%] top-[26.9%] w-[24%]" delay={1.6} angry={angry} shakeKey={angryTries} bubbleClassName="left-[86%] top-[4%] px-4 py-3 text-sm" />
+            </motion.div>
           </motion.div>
         </div>
 
@@ -92,13 +167,18 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
             transition={{ duration: 1.6, delay: 0.3, ease }}
             className="absolute right-[-7%] sm:right-[-3%] top-[30%] sm:top-[24%] w-[100%] sm:w-[92%] pointer-events-none"
           >
-            <motion.img
-              src={photo("login-plane-mobile.webp")}
-              alt="Pesawat penumpang terbang di atas awan pada siang hari"
+            <motion.div
               animate={{ y: [0, -8, 0], rotate: [0, -0.8, 0] }}
               transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-              className="w-full h-auto will-change-transform drop-shadow-[0_22px_20px_rgba(20,28,71,0.3)]"
-            />
+              className="relative will-change-transform"
+            >
+              <img
+                src={photo("login-plane-mobile.webp")}
+                alt="Pesawat penumpang terbang di atas awan pada siang hari"
+                className="block w-full h-auto drop-shadow-[0_22px_20px_rgba(20,28,71,0.3)]"
+              />
+              <ElzoRider className="left-[16.3%] top-[-15.2%] w-[18%]" delay={1.5} angry={angry} shakeKey={angryTries} bubbleClassName="left-[88%] top-[2%] px-3 py-2 text-[11px] sm:text-xs" />
+            </motion.div>
           </motion.div>
           {/* Tepi gelombang seperti Foto 3, di bawah panel */}
           <svg viewBox="0 0 400 48" preserveAspectRatio="none" className="absolute -bottom-px left-0 w-full h-12 text-[#E2E9F1]" aria-hidden>
@@ -182,7 +262,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
                         id="login-username"
                         autoComplete="username"
                         value={username}
-                        onChange={(e) => setUsername(e.target.value)}
+                        onChange={(e) => {
+                          setUsername(e.target.value);
+                          setAngry(false);
+                        }}
                         placeholder="Nama pengguna"
                         className="flex-1 min-w-0 bg-transparent outline-none text-sm placeholder:text-muted/80"
                       />
@@ -197,7 +280,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
                         type={showPw ? "text" : "password"}
                         autoComplete="current-password"
                         value={password}
-                        onChange={(e) => setPassword(e.target.value)}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          setAngry(false);
+                        }}
                         placeholder="Kata sandi"
                         className="flex-1 min-w-0 bg-transparent outline-none text-sm placeholder:text-muted/80"
                       />

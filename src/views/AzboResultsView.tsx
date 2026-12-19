@@ -19,6 +19,7 @@ import {
   DoorOpen,
 } from "lucide-react";
 import { BrandMark } from "../site/BrandMark";
+import { ElzoStatus } from "../site/Elzo";
 import {
   AircraftLayoutConfig,
   AzboOptimizationSummary,
@@ -228,6 +229,25 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
             </button>
           </div>
         </div>
+
+        {/* Maskot Elzo di ruang kosong di bawah kartu: menunggu atau menemani simulasi */}
+        {isEvaluating ? (
+          <ElzoStatus
+            key="elzo-terbang"
+            pose="terbang"
+            className="pt-2"
+            message={<>Sedang menguji 12 metode boarding<span className="zf-dots" /></>}
+          />
+        ) : (
+          !runError && (
+            <ElzoStatus
+              key="elzo-kosong"
+              pose="kosong"
+              className="pt-2"
+              message="Belum ada hasil. Tekan tombol di atas untuk menjalankan simulasi, yuk!"
+            />
+          )
+        )}
       </div>
     );
   }
@@ -429,7 +449,8 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
             </div>
           </div>
 
-          <div className="lg:col-span-5 grid grid-cols-2 gap-3 bg-slate-900/35 backdrop-blur-md p-5 rounded-2xl border border-white/15">
+          <div className="lg:col-span-5 flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-3 bg-slate-900/35 backdrop-blur-md p-5 rounded-2xl border border-white/15">
             <div className="p-3.5 rounded-xl bg-white/10">
               <span className="text-[11px] text-sky-200 block">
                 Perkiraan Waktu Boarding (Detik)
@@ -472,6 +493,14 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
                 <CountUp value={recommendedMethod.metrics.seat_interference_events} /> kali
               </span>
             </div>
+          </div>
+          {/* Maskot Elzo merayakan di ruang kosong di bawah angka statistik */}
+          <ElzoStatus
+            pose="rayakan"
+            bubbleTone="glass"
+            imgClassName="w-36 sm:w-44"
+            message="Ketemu! Ini yang tercepat."
+          />
           </div>
         </div>
       </div>

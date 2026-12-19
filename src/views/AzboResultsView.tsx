@@ -63,19 +63,11 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
   const animationSectionRef = useRef<HTMLDivElement | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
 
-  // State Animasi Metode Terbaik pada Halaman Hasil Akhir
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [playbackSpeed, setPlaybackSpeed] = useState<number>(5);
-  const [currentTimeS, setCurrentTimeS] = useState<number>(0);
-  const [selectedSeatDetail, setSelectedSeatDetail] =
-    useState<PassengerTimelineDetail | null>(null);
-
-  const animationFrameRef = useRef<number | null>(null);
-  const lastWallTimeRef = useRef<number | null>(null);
+  const [playSignal, setPlaySignal] = useState<number>(0);
 
   const hasValidationError = Boolean(passengerError || baggageError);
 
-  // Gunakan langsung event trace / timeline_details dari backend Python AZBO V2
+  // Data animasi metode terbaik (dipakai untuk menampilkan bagian animasi)
   const bestMethodSimulationData = useMemo(() => {
     if (!azboSummary) return null;
     if (
@@ -90,218 +82,6 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
     }
     return null;
   }, [azboSummary]);
-
-  const totalDurationS =
-    bestMethodSimulationData?.metrics.boarding_time_seconds || 0;
-
-  // Reset state animasi setiap kali hasil evaluasi AZBO berganti
-  useEffect(() => {
-    setCurrentTimeS(0);
-    setIsPlaying(false);
-    setSelectedSeatDetail(null);
-  }, [
-    azboSummary?.scenario.layout.id,
-    azboSummary?.scenario.passengerCount,
-    azboSummary?.scenario.baggagePassengerCount,
-    azboSummary?.scenario.seed,
-    azboSummary?.recommendedMethod.methodName,
-  ]);
-
-  // Loop Animasi Metode Terbaik
-  useEffect(() => {
-    if (!isPlaying || !bestMethodSimulationData || totalDurationS <= 0) {
-      lastWallTimeRef.current = null;
-      if (animationFrameRef.current)
-        cancelAnimationFrame(animationFrameRef.current);
-      return;
-    }
-
-    const step = (now: number) => {
-      if (lastWallTimeRef.current === null) {
-        lastWallTimeRef.current = now;
-      }
-      const deltaWallS = (now - lastWallTimeRef.current) / 1000;
-      lastWallTimeRef.current = now;
-
-      setCurrentTimeS((prev) => {
-        const next = prev + deltaWallS * playbackSpeed;
-        if (next >= totalDurationS) {
-          setIsPlaying(false);
-          return totalDurationS;
-        }
-        return next;
-      });
-
-      animationFrameRef.current = requestAnimationFrame(step);
-    };
-
-    animationFrameRef.current = requestAnimationFrame(step);
-
-    return () => {
-      if (animationFrameRef.current)
-        cancelAnimationFrame(animationFrameRef.current);
-    };
-  }, [isPlaying, playbackSpeed, totalDurationS, bestMethodSimulationData]);
-
-  // Hitung status penumpang pada detik currentTimeS
-  const seatedCount = useMemo(() => {
-    if (!bestMethodSimulationData) return 0;
-    return bestMethodSimulationData.details.filter(
-      (d) => d.finish_time_s <= currentTimeS
-    ).length;
-  }, [bestMethodSimulationData, currentTimeS]);
-
-  const inAisleCount = useMemo(() => {
-    if (!bestMethodSimulationData) return 0;
-    return bestMethodSimulationData.details.filter(
-      (d) => currentTimeS >= d.entry_time_s && currentTimeS < d.finish_time_s
-    ).length;
-  }, [bestMethodSimulationData, currentTimeS]);
-
-  const waitingInQueueCount = useMemo(() => {
-    if (!bestMethodSimulationData) return 0;
-    return Math.max(
-      0,
-      bestMethodSimulationData.metrics.passenger_count -
-        seatedCount -
-        inAisleCount
-    );
-  }, [bestMethodSimulationData, seatedCount, inAisleCount]);
-
-  // Pemetaan setiap sel (0..2N-1) dan baris lorong (1..nRows) terhadap penumpang dari data backend Python
-  const rowOccupation = useMemo(() => {
-    const map: Record<
-      number,
-      {
-        passenger: PassengerTimelineDetail;
-        secondaryPassenger?: PassengerTimelineDetail;
-        cellIndex?: number;
-        isTargetRow: boolean;
-        hasConflict: boolean;
-      } | null
-    > = {};
-    if (!azboSummary) return map;
-    const nRows = azboSummary.scenario.layout.nRows;
-    for (let r = 1; r <= nRows; r++) map[r] = null;
-    if (!bestMethodSimulationData) return map;
-
-    // 1. Petakan setiap sel diskret (kapasitas ketat 1 penumpang per sel)
-    const cellMap: Record<
-      number,
-      {
-        passenger: PassengerTimelineDetail;
-        row: number;
-        isTargetRow: boolean;
-        hasConflict: boolean;
-      }
-    > = {};
-
-    for (const p of bestMethodSimulationData.details) {
-      if (currentTimeS < p.entry_time_s || currentTimeS >= p.finish_time_s)
-        continue;
-
-      if (Array.isArray(p.cell_intervals) && p.cell_intervals.length > 0) {
-        const activeCell = p.cell_intervals.find(
-          (iv) => currentTimeS >= iv.enter_s && currentTimeS < iv.leave_s
-        );
-        if (activeCell) {
-          const isTarget =
-            activeCell.row === p.row && currentTimeS >= p.arrival_target_s;
-          cellMap[activeCell.cell] = {
-            passenger: p,
-            row: activeCell.row,
-            isTargetRow: isTarget,
-            hasConflict: p.occupied_blockers > 0 && isTarget,
-          };
-          continue;
-        }
-      }
-
-      const currentSeg = p.aisle_transit?.find(
-        (seg) => currentTimeS >= seg.enter_s && currentTimeS < seg.leave_s
-      );
-      if (currentSeg) {
-        const fallbackCell = currentSeg.row * 2 - (currentSeg.is_target_row ? 1 : 2);
-        cellMap[fallbackCell] = {
-          passenger: p,
-          row: currentSeg.row,
-          isTargetRow: currentSeg.is_target_row,
-          hasConflict: p.occupied_blockers > 0 && currentSeg.is_target_row,
-        };
-      }
-    }
-
-    // 2. Susun tampilan per baris tanpa menimpa penumpang yang berada pada sub-sel berbeda
-    const sortedCells = Object.keys(cellMap)
-      .map(Number)
-      .sort((a, b) => a - b);
-
-    for (const cIdx of sortedCells) {
-      const entry = cellMap[cIdx];
-      const existing = map[entry.row];
-      if (!existing) {
-        map[entry.row] = {
-          passenger: entry.passenger,
-          cellIndex: cIdx,
-          isTargetRow: entry.isTargetRow,
-          hasConflict: entry.hasConflict,
-        };
-      } else if (entry.isTargetRow && !existing.isTargetRow) {
-        map[entry.row] = {
-          passenger: entry.passenger,
-          secondaryPassenger: existing.passenger,
-          cellIndex: cIdx,
-          isTargetRow: entry.isTargetRow,
-          hasConflict: entry.hasConflict,
-        };
-      } else if (existing.passenger.seat_id !== entry.passenger.seat_id) {
-        map[entry.row] = {
-          ...existing,
-          secondaryPassenger: entry.passenger,
-        };
-      }
-    }
-    return map;
-  }, [bestMethodSimulationData, currentTimeS, azboSummary]);
-
-  // Lookup detail kursi berdasarkan seat_id
-  const seatDetailsMap = useMemo(() => {
-    const map: Record<string, PassengerTimelineDetail> = {};
-    if (!bestMethodSimulationData) return map;
-    for (const d of bestMethodSimulationData.details) {
-      map[d.seat_id] = d;
-    }
-    return map;
-  }, [bestMethodSimulationData]);
-
-  // Batas zona hanya digunakan apabila metode yang direkomendasikan adalah metode berbasis zona (ZONE)
-  const activeZoneBoundaries = useMemo<number[] | null>(() => {
-    if (!azboSummary) return null;
-    if (azboSummary.recommendedMethod.zoneConfigUsed) {
-      return azboSummary.recommendedMethod.zoneConfigUsed.boundaries;
-    }
-    return null;
-  }, [azboSummary]);
-
-  const progressPercent =
-    totalDurationS > 0 ? Math.min(100, (currentTimeS / totalDurationS) * 100) : 0;
-
-  const handleStartOrResume = () => {
-    if (!bestMethodSimulationData) return;
-    if (currentTimeS >= totalDurationS) {
-      setCurrentTimeS(0);
-    }
-    setIsPlaying(true);
-  };
-
-  const handlePause = () => {
-    setIsPlaying(false);
-  };
-
-  const handleRepeat = () => {
-    setIsPlaying(false);
-    setCurrentTimeS(0);
-  };
 
   const scrollToAnimationSection = () => {
     if (animationSectionRef.current) {
@@ -638,7 +418,7 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
                 type="button"
                 onClick={() => {
                   scrollToAnimationSection();
-                  handleStartOrResume();
+                  setPlaySignal((n) => n + 1);
                 }}
                 className="px-4 py-2.5 rounded-xl bg-[#EEF1FB] hover:bg-[#DCE2F6] text-slate-900 font-semibold text-xs shadow-sm transition-all inline-flex items-center gap-2 cursor-pointer"
               >
@@ -871,6 +651,302 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
         </div>
       </div>
 
+      {/* 4. Bagian Simulasi Gerakan Metode Terbaik & Visualisasi Animasi Denah Kabin */}
+      {/* Dipisah ke komponen sendiri agar hanya bagian ini yang dirender ulang setiap frame animasi */}
+      {bestMethodSimulationData && (
+        <BestMethodAnimation
+          azboSummary={azboSummary}
+          sectionRef={animationSectionRef}
+          playSignal={playSignal}
+        />
+      )}
+    </div>
+  );
+};
+
+interface BestMethodAnimationProps {
+  azboSummary: AzboOptimizationSummary;
+  sectionRef: React.RefObject<HTMLDivElement | null>;
+  /** Bertambah setiap kali tombol "putar animasi" di kartu rekomendasi ditekan. */
+  playSignal: number;
+}
+
+const BestMethodAnimation = React.memo(function BestMethodAnimation({
+  azboSummary,
+  sectionRef: animationSectionRef,
+  playSignal,
+}: BestMethodAnimationProps) {
+  // State Animasi Metode Terbaik pada Halaman Hasil Akhir
+  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const [playbackSpeed, setPlaybackSpeed] = useState<number>(5);
+  const [currentTimeS, setCurrentTimeS] = useState<number>(0);
+  const [selectedSeatDetail, setSelectedSeatDetail] =
+    useState<PassengerTimelineDetail | null>(null);
+
+  const animationFrameRef = useRef<number | null>(null);
+  const lastWallTimeRef = useRef<number | null>(null);
+
+
+  // Gunakan langsung event trace / timeline_details dari backend Python AZBO V2
+  const bestMethodSimulationData = useMemo(() => {
+    if (!azboSummary) return null;
+    if (
+      azboSummary.animationDetails &&
+      azboSummary.animationDetails.length > 0 &&
+      azboSummary.animationMetrics
+    ) {
+      return {
+        metrics: azboSummary.animationMetrics,
+        details: azboSummary.animationDetails,
+      };
+    }
+    return null;
+  }, [azboSummary]);
+
+  const totalDurationS =
+    bestMethodSimulationData?.metrics.boarding_time_seconds || 0;
+
+  // Reset state animasi setiap kali hasil evaluasi AZBO berganti
+  useEffect(() => {
+    setCurrentTimeS(0);
+    setIsPlaying(false);
+    setSelectedSeatDetail(null);
+  }, [
+    azboSummary?.scenario.layout.id,
+    azboSummary?.scenario.passengerCount,
+    azboSummary?.scenario.baggagePassengerCount,
+    azboSummary?.scenario.seed,
+    azboSummary?.recommendedMethod.methodName,
+  ]);
+
+  // Loop Animasi Metode Terbaik
+  useEffect(() => {
+    if (!isPlaying || !bestMethodSimulationData || totalDurationS <= 0) {
+      lastWallTimeRef.current = null;
+      if (animationFrameRef.current)
+        cancelAnimationFrame(animationFrameRef.current);
+      return;
+    }
+
+    const step = (now: number) => {
+      if (lastWallTimeRef.current === null) {
+        lastWallTimeRef.current = now;
+      }
+      // Perbarui tampilan maksimal ~30 kali per detik: status kursi berubah secara
+      // diskret, jadi gerakannya tetap sama, tetapi beban render di HP turun separuh.
+      if (now - lastWallTimeRef.current < 32) {
+        animationFrameRef.current = requestAnimationFrame(step);
+        return;
+      }
+      const deltaWallS = (now - lastWallTimeRef.current) / 1000;
+      lastWallTimeRef.current = now;
+
+      setCurrentTimeS((prev) => {
+        const next = prev + deltaWallS * playbackSpeed;
+        if (next >= totalDurationS) {
+          setIsPlaying(false);
+          return totalDurationS;
+        }
+        return next;
+      });
+
+      animationFrameRef.current = requestAnimationFrame(step);
+    };
+
+    animationFrameRef.current = requestAnimationFrame(step);
+
+    return () => {
+      if (animationFrameRef.current)
+        cancelAnimationFrame(animationFrameRef.current);
+    };
+  }, [isPlaying, playbackSpeed, totalDurationS, bestMethodSimulationData]);
+
+  // Hitung status penumpang pada detik currentTimeS
+  const seatedCount = useMemo(() => {
+    if (!bestMethodSimulationData) return 0;
+    return bestMethodSimulationData.details.filter(
+      (d) => d.finish_time_s <= currentTimeS
+    ).length;
+  }, [bestMethodSimulationData, currentTimeS]);
+
+  const inAisleCount = useMemo(() => {
+    if (!bestMethodSimulationData) return 0;
+    return bestMethodSimulationData.details.filter(
+      (d) => currentTimeS >= d.entry_time_s && currentTimeS < d.finish_time_s
+    ).length;
+  }, [bestMethodSimulationData, currentTimeS]);
+
+  const waitingInQueueCount = useMemo(() => {
+    if (!bestMethodSimulationData) return 0;
+    return Math.max(
+      0,
+      bestMethodSimulationData.metrics.passenger_count -
+        seatedCount -
+        inAisleCount
+    );
+  }, [bestMethodSimulationData, seatedCount, inAisleCount]);
+
+  // Pemetaan setiap sel (0..2N-1) dan baris lorong (1..nRows) terhadap penumpang dari data backend Python
+  const rowOccupation = useMemo(() => {
+    const map: Record<
+      number,
+      {
+        passenger: PassengerTimelineDetail;
+        secondaryPassenger?: PassengerTimelineDetail;
+        cellIndex?: number;
+        isTargetRow: boolean;
+        hasConflict: boolean;
+      } | null
+    > = {};
+    if (!azboSummary) return map;
+    const nRows = azboSummary.scenario.layout.nRows;
+    for (let r = 1; r <= nRows; r++) map[r] = null;
+    if (!bestMethodSimulationData) return map;
+
+    // 1. Petakan setiap sel diskret (kapasitas ketat 1 penumpang per sel)
+    const cellMap: Record<
+      number,
+      {
+        passenger: PassengerTimelineDetail;
+        row: number;
+        isTargetRow: boolean;
+        hasConflict: boolean;
+      }
+    > = {};
+
+    for (const p of bestMethodSimulationData.details) {
+      if (currentTimeS < p.entry_time_s || currentTimeS >= p.finish_time_s)
+        continue;
+
+      if (Array.isArray(p.cell_intervals) && p.cell_intervals.length > 0) {
+        const activeCell = p.cell_intervals.find(
+          (iv) => currentTimeS >= iv.enter_s && currentTimeS < iv.leave_s
+        );
+        if (activeCell) {
+          const isTarget =
+            activeCell.row === p.row && currentTimeS >= p.arrival_target_s;
+          cellMap[activeCell.cell] = {
+            passenger: p,
+            row: activeCell.row,
+            isTargetRow: isTarget,
+            hasConflict: p.occupied_blockers > 0 && isTarget,
+          };
+          continue;
+        }
+      }
+
+      const currentSeg = p.aisle_transit?.find(
+        (seg) => currentTimeS >= seg.enter_s && currentTimeS < seg.leave_s
+      );
+      if (currentSeg) {
+        const fallbackCell = currentSeg.row * 2 - (currentSeg.is_target_row ? 1 : 2);
+        cellMap[fallbackCell] = {
+          passenger: p,
+          row: currentSeg.row,
+          isTargetRow: currentSeg.is_target_row,
+          hasConflict: p.occupied_blockers > 0 && currentSeg.is_target_row,
+        };
+      }
+    }
+
+    // 2. Susun tampilan per baris tanpa menimpa penumpang yang berada pada sub-sel berbeda
+    const sortedCells = Object.keys(cellMap)
+      .map(Number)
+      .sort((a, b) => a - b);
+
+    for (const cIdx of sortedCells) {
+      const entry = cellMap[cIdx];
+      const existing = map[entry.row];
+      if (!existing) {
+        map[entry.row] = {
+          passenger: entry.passenger,
+          cellIndex: cIdx,
+          isTargetRow: entry.isTargetRow,
+          hasConflict: entry.hasConflict,
+        };
+      } else if (entry.isTargetRow && !existing.isTargetRow) {
+        map[entry.row] = {
+          passenger: entry.passenger,
+          secondaryPassenger: existing.passenger,
+          cellIndex: cIdx,
+          isTargetRow: entry.isTargetRow,
+          hasConflict: entry.hasConflict,
+        };
+      } else if (existing.passenger.seat_id !== entry.passenger.seat_id) {
+        map[entry.row] = {
+          ...existing,
+          secondaryPassenger: entry.passenger,
+        };
+      }
+    }
+    return map;
+  }, [bestMethodSimulationData, currentTimeS, azboSummary]);
+
+  // Lookup detail kursi berdasarkan seat_id
+  const seatDetailsMap = useMemo(() => {
+    const map: Record<string, PassengerTimelineDetail> = {};
+    if (!bestMethodSimulationData) return map;
+    for (const d of bestMethodSimulationData.details) {
+      map[d.seat_id] = d;
+    }
+    return map;
+  }, [bestMethodSimulationData]);
+
+  // Batas zona hanya digunakan apabila metode yang direkomendasikan adalah metode berbasis zona (ZONE)
+  const activeZoneBoundaries = useMemo<number[] | null>(() => {
+    if (!azboSummary) return null;
+    if (azboSummary.recommendedMethod.zoneConfigUsed) {
+      return azboSummary.recommendedMethod.zoneConfigUsed.boundaries;
+    }
+    return null;
+  }, [azboSummary]);
+
+  const progressPercent =
+    totalDurationS > 0 ? Math.min(100, (currentTimeS / totalDurationS) * 100) : 0;
+
+  const handleStartOrResume = () => {
+    if (!bestMethodSimulationData) return;
+    if (currentTimeS >= totalDurationS) {
+      setCurrentTimeS(0);
+    }
+    setIsPlaying(true);
+  };
+
+  const handlePause = () => {
+    setIsPlaying(false);
+  };
+
+  const handleRepeat = () => {
+    setIsPlaying(false);
+    setCurrentTimeS(0);
+  };
+
+
+  useEffect(() => {
+    if (playSignal > 0) handleStartOrResume();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [playSignal]);
+
+  const {
+    scenario,
+    recommendedMethod,
+    evaluatedMethods,
+    selectionRationale,
+  } = azboSummary;
+
+  const slowestTimeS =
+    evaluatedMethods[evaluatedMethods.length - 1]?.metrics.boarding_time_seconds ||
+    recommendedMethod.metrics.boarding_time_seconds;
+
+  const callingSteps =
+    recommendedMethod.callingSteps && recommendedMethod.callingSteps.length > 0
+      ? recommendedMethod.callingSteps
+      : [];
+
+  if (!bestMethodSimulationData) return null;
+
+  return (
+    <>
       {/* 4. Bagian Simulasi Gerakan Metode Terbaik & Visualisasi Animasi Denah Kabin */}
       {bestMethodSimulationData && (
         <div
@@ -1132,27 +1208,14 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
                           currentTimeS < detail.finish_time_s;
 
                         return (
-                          <button
+                          <SeatCell
                             key={seatId}
-                            type="button"
-                            onClick={() => detail && setSelectedSeatDetail(detail)}
-                            className={`h-6 rounded-md text-[9px] font-mono font-semibold border transition-all flex items-center justify-center ${
-                              !isOccupied
-                                ? "bg-slate-900/50 border-slate-800 text-slate-600 cursor-default"
-                                : isSeated
-                                ? "bg-emerald-600 border-emerald-400 text-white shadow-2xs cursor-pointer"
-                                : isEnteringSeat
-                                ? "bg-amber-500 border-amber-300 text-slate-950 animate-pulse cursor-pointer"
-                                : "bg-slate-800 border-slate-600 text-slate-300 hover:border-sky-400 cursor-pointer"
-                            }`}
-                            title={
-                              detail
-                                ? `Kursi ${seatId} (Antrean #${detail.queue_position}, Selesai: ${detail.finish_time_s.toFixed(1)}s)`
-                                : `Kursi ${seatId} (Kosong pada skenario ini)`
-                            }
-                          >
-                            {seatLetter}
-                          </button>
+                            seatId={seatId}
+                            seatLetter={seatLetter}
+                            detail={detail}
+                            status={!isOccupied ? "empty" : isSeated ? "seated" : isEnteringSeat ? "entering" : "waiting"}
+                            onSelect={setSelectedSeatDetail}
+                          />
                         );
                       })}
                     </div>
@@ -1190,7 +1253,7 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
                       return (
                         <div
                           key={`aisle-row-${rowNum}`}
-                          className={`h-8 rounded-lg border flex flex-col items-center justify-center relative transition-all ${
+                          className={`h-8 rounded-lg border flex flex-col items-center justify-center relative transition-colors ${
                             occ
                               ? occ.hasConflict
                                 ? "bg-rose-600 border-rose-300 text-white shadow-md"
@@ -1257,27 +1320,14 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
                           currentTimeS < detail.finish_time_s;
 
                         return (
-                          <button
+                          <SeatCell
                             key={seatId}
-                            type="button"
-                            onClick={() => detail && setSelectedSeatDetail(detail)}
-                            className={`h-6 rounded-md text-[9px] font-mono font-semibold border transition-all flex items-center justify-center ${
-                              !isOccupied
-                                ? "bg-slate-900/50 border-slate-800 text-slate-600 cursor-default"
-                                : isSeated
-                                ? "bg-emerald-600 border-emerald-400 text-white shadow-2xs cursor-pointer"
-                                : isEnteringSeat
-                                ? "bg-amber-500 border-amber-300 text-slate-950 animate-pulse cursor-pointer"
-                                : "bg-slate-800 border-slate-600 text-slate-300 hover:border-sky-400 cursor-pointer"
-                            }`}
-                            title={
-                              detail
-                                ? `Kursi ${seatId} (Antrean #${detail.queue_position}, Selesai: ${detail.finish_time_s.toFixed(1)}s)`
-                                : `Kursi ${seatId} (Kosong pada skenario ini)`
-                            }
-                          >
-                            {seatLetter}
-                          </button>
+                            seatId={seatId}
+                            seatLetter={seatLetter}
+                            detail={detail}
+                            status={!isOccupied ? "empty" : isSeated ? "seated" : isEnteringSeat ? "entering" : "waiting"}
+                            onSelect={setSelectedSeatDetail}
+                          />
                         );
                       })}
                     </div>
@@ -1379,7 +1429,49 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
-};
+});
 
+type SeatStatus = "empty" | "seated" | "entering" | "waiting";
+
+/**
+ * Satu kursi pada animasi denah kabin. Di-memo agar setiap frame animasi hanya
+ * kursi yang statusnya berubah yang dirender ulang (penting untuk HP).
+ */
+const SeatCell = React.memo(function SeatCell({
+  seatId,
+  seatLetter,
+  detail,
+  status,
+  onSelect,
+}: {
+  seatId: string;
+  seatLetter: string;
+  detail: PassengerTimelineDetail | undefined;
+  status: SeatStatus;
+  onSelect: (d: PassengerTimelineDetail) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => detail && onSelect(detail)}
+      className={`h-6 rounded-md text-[9px] font-mono font-semibold border transition-colors flex items-center justify-center ${
+        status === "empty"
+          ? "bg-slate-900/50 border-slate-800 text-slate-600 cursor-default"
+          : status === "seated"
+          ? "bg-emerald-600 border-emerald-400 text-white shadow-2xs cursor-pointer"
+          : status === "entering"
+          ? "bg-amber-500 border-amber-300 text-slate-950 animate-pulse cursor-pointer"
+          : "bg-slate-800 border-slate-600 text-slate-300 hover:border-sky-400 cursor-pointer"
+      }`}
+      title={
+        detail
+          ? `Kursi ${seatId} (Antrean #${detail.queue_position}, Selesai: ${detail.finish_time_s.toFixed(1)}s)`
+          : `Kursi ${seatId} (Kosong pada skenario ini)`
+      }
+    >
+      {seatLetter}
+    </button>
+  );
+});

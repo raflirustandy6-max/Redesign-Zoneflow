@@ -225,7 +225,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                 alt="Pesawat penumpang tampak depan saat terbang"
                 animate={{ y: [0, -7, 0] }}
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="w-full h-full object-contain drop-shadow-[0_24px_24px_rgba(20,28,71,0.18)]"
+                className="w-full h-full object-contain will-change-transform drop-shadow-[0_24px_24px_rgba(20,28,71,0.18)]"
               />
             </motion.div>
           </div>

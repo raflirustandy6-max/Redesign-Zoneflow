@@ -28,6 +28,12 @@ export interface AzboWorkerRequestMessage {
   payload: AzboWorkerRunPayload;
 }
 
+/** Memanaskan mesin Pyodide lebih awal (misalnya setelah teknisi login) tanpa menjalankan simulasi. */
+export interface AzboWorkerWarmupMessage {
+  type: "WARMUP";
+  baseUrl?: string;
+}
+
 export type AzboWorkerResponseMessage =
   | {
       type: "PROGRESS";
@@ -156,8 +162,13 @@ function formatStageProgressMessage(rawMessage: string): string {
   return rawMessage;
 }
 
-self.addEventListener("message", async (event: MessageEvent<AzboWorkerRequestMessage>) => {
+self.addEventListener("message", async (event: MessageEvent<AzboWorkerRequestMessage | AzboWorkerWarmupMessage>) => {
   const data = event.data;
+  if (data && data.type === "WARMUP") {
+    // Kegagalan pemanasan diabaikan: proses RUN berikutnya akan mencoba memuat ulang.
+    initPyodideEngine(data.baseUrl).catch(() => undefined);
+    return;
+  }
   if (!data || data.type !== "RUN_AZBO_V2") {
     return;
   }

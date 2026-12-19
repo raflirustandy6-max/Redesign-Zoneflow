@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useMemo, useCallback, useRef } from "react";
+import React, { useState, useMemo, useCallback, useRef, useEffect, Suspense, lazy } from "react";
 import { Sidebar, NavTab } from "./components/Sidebar";
 import { InfoModal } from "./components/InfoModal";
 import { DemoSessionInfo } from "./components/DemoLoginView";
@@ -14,9 +14,21 @@ import { PageHero, HeroChip } from "./site/PageHero";
 import { LogoTransition } from "./site/LogoTransition";
 import { useScrollReveal } from "./site/useScrollReveal";
 import { AnimatePresence, motion } from "motion/react";
-import { AircraftLayoutView } from "./views/AircraftLayoutView";
-import { SimulationView } from "./views/SimulationView";
-import { AzboResultsView } from "./views/AzboResultsView";
+import { warmUpAzboPyodide } from "./simulation/pyodideClient";
+
+// Halaman panel teknisi dimuat terpisah dari landing agar landing lebih cepat tampil di HP.
+// Unduhannya dimulai saat halaman login dibuka (lihat preloadTechnicianViews).
+const loadAircraftLayoutView = () => import("./views/AircraftLayoutView");
+const loadSimulationView = () => import("./views/SimulationView");
+const loadAzboResultsView = () => import("./views/AzboResultsView");
+const AircraftLayoutView = lazy(() => loadAircraftLayoutView().then((m) => ({ default: m.AircraftLayoutView })));
+const SimulationView = lazy(() => loadSimulationView().then((m) => ({ default: m.SimulationView })));
+const AzboResultsView = lazy(() => loadAzboResultsView().then((m) => ({ default: m.AzboResultsView })));
+const preloadTechnicianViews = () => {
+  void loadAircraftLayoutView();
+  void loadSimulationView();
+  void loadAzboResultsView();
+};
 import {
   AIRCRAFT_LAYOUTS,
   AircraftLayoutConfig,
@@ -112,7 +124,18 @@ export default function App() {
   const isScenarioDirty =
     azboSummary !== null && lastEvaluatedScenarioKey !== currentScenarioKey;
 
-  useScrollReveal(viewRef, [mountedTab, azboSummary, route, demoSession !== null]);
+  // Bertambah setiap kali halaman teknisi (dimuat terpisah) selesai dipasang,
+  // agar animasi "muncul saat di-scroll" tetap terpasang pada blok halaman.
+  const [viewMountTick, setViewMountTick] = useState(0);
+  const bumpViewMount = useCallback(() => setViewMountTick((t) => t + 1), []);
+  useScrollReveal(viewRef, [mountedTab, azboSummary, route, demoSession !== null, viewMountTick]);
+
+  // Unduh halaman teknisi sejak halaman login dibuka, dan siapkan mesin simulasi
+  // di latar belakang begitu teknisi sudah masuk.
+  useEffect(() => {
+    if (route === "login" || demoSession) preloadTechnicianViews();
+    if (demoSession) warmUpAzboPyodide();
+  }, [route, demoSession]);
 
   const handleEnterDemo = (session: DemoSessionInfo) => {
     setDemoSession(session);
@@ -248,6 +271,7 @@ export default function App() {
 
       {/* Area Konten Utama */}
       <main className="flex-1 pb-16">
+        <Suspense fallback={null}>
         <AnimatePresence mode="wait">
         <motion.div
           key={activeTab}
@@ -258,6 +282,7 @@ export default function App() {
           exit={{ opacity: 0, y: -12 }}
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         >
+          <MountSignal onMount={bumpViewMount} />
         {activeTab === "aircraft" && (
           <PageHero
             step={1}
@@ -355,6 +380,7 @@ export default function App() {
         )}
         </motion.div>
         </AnimatePresence>
+        </Suspense>
       </main>
 
       <AnimatePresence>
@@ -370,3 +396,10 @@ export default function App() {
   );
 }
 
+/** Memberi tahu induk bahwa isi halaman (termasuk komponen yang dimuat terpisah) sudah terpasang. */
+function MountSignal({ onMount }: { onMount: () => void }) {
+  useEffect(() => {
+    onMount();
+  }, [onMount]);
+  return null;
+}

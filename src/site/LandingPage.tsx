@@ -9,6 +9,7 @@ import {
   Luggage,
   Rows3,
   Shuffle,
+  Check,
   Users,
 } from "lucide-react";
 import { BrandMark } from "./BrandMark";
@@ -17,6 +18,7 @@ import { NavUnderline } from "./NavUnderline";
 import { LandingBackdrop } from "./LandingBackdrop";
 import { IntroSplash, INTRO_DURATION } from "./IntroSplash";
 import { CabinSeatMap } from "./CabinSeatMap";
+import { useRipple, RippleLayer } from "./Ripple";
 import { AisleSimulation } from "./AisleSimulation";
 
 import { AIRCRAFT_LAYOUTS } from "../simulation/engine";
@@ -84,6 +86,11 @@ const SUBTITLE: Record<string, string> = {
 export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
   const [tab, setTab] = useState(FLEET[FLEET.length - 1].id);
   const [hoverFleet, setHoverFleet] = useState<string | null>(null);
+  const [pulseKey, setPulseKey] = useState(0);
+  const selectFleet = useCallback((id: string) => {
+    setTab(id);
+    setPulseKey((k) => k + 1);
+  }, []);
   const [intro, setIntro] = useState(shouldPlayIntro);
   // Hero mulai beranimasi saat logo intro mendarat di navbar.
   const [d0] = useState(() => (shouldPlayIntro() ? INTRO_DURATION - 0.7 : 0));
@@ -233,18 +240,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
             <div className="flex justify-center">
               <div className="inline-flex p-1 rounded-full bg-mist overflow-x-auto zf-noscrollbar max-w-full">
                 {FLEET.map((f) => (
-                  <button
-                    key={f.id}
-                    onClick={() => setTab(f.id)}
-                    className={`relative shrink-0 px-5 h-9 rounded-full text-[13px] cursor-pointer transition-colors ${
-                      tab === f.id ? "text-white" : "text-muted hover:text-ink"
-                    }`}
-                  >
-                    {tab === f.id && (
-                      <motion.span layoutId="hero-tab" className="absolute inset-0 rounded-full bg-brand-500" transition={{ type: "spring", stiffness: 420, damping: 34 }} />
-                    )}
-                    <span className="relative">{SHORT_NAME[f.id]}</span>
-                  </button>
+                  <FleetPill key={f.id} label={SHORT_NAME[f.id]} active={tab === f.id} onSelect={() => selectFleet(f.id)} />
                 ))}
               </div>
             </div>
@@ -257,18 +253,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                 { icon: Luggage, label: "Bawa Bagasi", value: "Atur 0–100%" },
               ].map((f, i) => (
                 <div key={f.label} className={`flex items-start gap-3 ${i > 0 ? "lg:border-l lg:border-cloud lg:pl-6" : ""}`}>
-                  <span className="mt-0.5 w-9 h-9 rounded-full border border-cloud flex items-center justify-center shrink-0">
-                    <f.icon className="w-4 h-4 text-ink/70" />
+                  <span className="relative mt-0.5 w-9 h-9 shrink-0">
+                    <motion.span
+                      key={active.id + "-ring"}
+                      initial={{ scale: 0.6, opacity: 0.9 }}
+                      animate={{ scale: 1.9, opacity: 0 }}
+                      transition={{ duration: 0.9, delay: i * 0.07, ease }}
+                      className="absolute inset-0 rounded-full border-2 border-brand-400"
+                    />
+                    <motion.span
+                      key={active.id + "-icon"}
+                      initial={{ scale: 0.7, rotate: -25, backgroundColor: "rgba(68,88,186,1)", color: "#ffffff" }}
+                      animate={{ scale: 1, rotate: 0, backgroundColor: "rgba(255,255,255,1)", color: "rgba(20,28,71,0.7)" }}
+                      transition={{ type: "spring", stiffness: 380, damping: 16, delay: i * 0.07, backgroundColor: { duration: 0.7, delay: 0.25 + i * 0.07 }, color: { duration: 0.7, delay: 0.25 + i * 0.07 } }}
+                      className="absolute inset-0 rounded-full border border-cloud flex items-center justify-center"
+                    >
+                      <f.icon className="w-4 h-4" />
+                    </motion.span>
                   </span>
                   <span className="min-w-0">
                     <span className="block text-[17px] font-medium leading-tight">{f.label}</span>
                     <AnimatePresence mode="wait">
                       <motion.span
                         key={active.id + f.label}
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.25 }}
+                        initial={{ opacity: 0, y: 12, filter: "blur(6px)" }}
+                        animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                        exit={{ opacity: 0, y: -10, filter: "blur(6px)" }}
+                        transition={{ duration: 0.35, delay: i * 0.06, ease }}
                         className="block text-[13px] text-muted mt-1 truncate"
                       >
                         {f.value}
@@ -340,44 +351,23 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
 
           <div className="mt-10 grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {FLEET.map((f, i) => (
-              <motion.article
+              <motion.div
                 key={f.id}
                 initial={{ opacity: 0, y: 40 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.3 }}
                 transition={{ duration: 0.8, delay: i * 0.08, ease }}
-                onMouseEnter={() => setHoverFleet(f.id)}
-                onMouseLeave={() => setHoverFleet(null)}
-                className="group relative h-[300px] rounded-[26px] overflow-hidden text-white bg-gradient-to-br from-brand-800 via-brand-700 to-brand-500 p-5 flex flex-col"
               >
-                <div className="absolute -right-16 -top-16 w-56 h-56 rounded-full bg-sky/20 blur-2xl transition-transform duration-700 group-hover:scale-125" />
-                <div className="relative flex items-center justify-between text-[11px] tracking-[0.18em] uppercase text-white/70">
-                  <span>{f.seatConfiguration} · {f.nRows} baris</span>
-                  <span>{f.capacity} kursi</span>
-                </div>
-                <div className="relative flex-1 flex items-center">
-                  <CabinSeatMap
-                    rows={f.nRows}
-                    left={f.leftSeats}
-                    right={f.rightSeats}
-                    playing={hoverFleet === f.id || (hoverFleet === null && i === FLEET.length - 1)}
-                    className="w-full h-auto"
-                  />
-                </div>
-                <div className="relative flex items-end justify-between gap-3">
-                  <div>
-                    <h3 className="text-[19px] font-medium leading-tight">{SHORT_NAME[f.id]}</h3>
-                    <p className="text-[13px] text-white/70 mt-1">{SUBTITLE[f.id]}</p>
-                  </div>
-                  <button
-                    onClick={onLogin}
-                    aria-label={`Simulasikan ${SHORT_NAME[f.id]}`}
-                    className="w-10 h-10 rounded-full border border-white/50 flex items-center justify-center shrink-0 cursor-pointer transition-all group-hover:bg-white group-hover:text-brand-700"
-                  >
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                </div>
-              </motion.article>
+                <FleetCard
+                  fleet={f}
+                  selected={tab === f.id}
+                  pulseKey={pulseKey}
+                  playing={hoverFleet === f.id || (hoverFleet === null && tab === f.id)}
+                  onHover={(on) => setHoverFleet(on ? f.id : null)}
+                  onSelect={() => selectFleet(f.id)}
+                  onLogin={onLogin}
+                />
+              </motion.div>
             ))}
           </div>
         </div>
@@ -507,5 +497,167 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
       </section>
 
     </div>
+  );
+};
+
+type FleetItem = (typeof FLEET)[number];
+
+/** Pil pilihan pesawat di kartu hero: tekan mengecil, gelombang cahaya, pil aktif meluncur. */
+const FleetPill: React.FC<{ label: string; active: boolean; onSelect: () => void }> = ({ label, active, onSelect }) => {
+  const { ripples, spawn } = useRipple();
+  return (
+    <motion.button
+      type="button"
+      onPointerDown={spawn}
+      onClick={onSelect}
+      whileTap={{ scale: 0.92 }}
+      transition={{ type: "spring", stiffness: 500, damping: 28 }}
+      className={`relative shrink-0 px-5 h-9 rounded-full text-[13px] cursor-pointer transition-colors overflow-hidden ${
+        active ? "text-white" : "text-muted hover:text-ink"
+      }`}
+    >
+      {active && (
+        <motion.span
+          layoutId="hero-tab"
+          className="absolute inset-0 rounded-full bg-brand-500 shadow-[0_8px_18px_-8px_rgba(68,88,186,0.9)]"
+          transition={{ type: "spring", stiffness: 380, damping: 26 }}
+        />
+      )}
+      <RippleLayer ripples={ripples} color={active ? "rgba(255,255,255,0.55)" : "rgba(68,88,186,0.28)"} />
+      <motion.span
+        key={String(active)}
+        initial={active ? { y: 6, opacity: 0 } : false}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.3, ease }}
+        className="relative inline-block"
+      >
+        {label}
+      </motion.span>
+    </motion.button>
+  );
+};
+
+/** Kartu armada: klik untuk memilih, dengan efek tekan, gelombang, kilau, dan cincin terpilih. */
+const FleetCard: React.FC<{
+  fleet: FleetItem;
+  selected: boolean;
+  pulseKey: number;
+  playing: boolean;
+  onHover: (on: boolean) => void;
+  onSelect: () => void;
+  onLogin: () => void;
+}> = ({ fleet: f, selected, pulseKey, playing, onHover, onSelect, onLogin }) => {
+  const { ripples, spawn } = useRipple();
+  return (
+    <motion.article
+      role="button"
+      tabIndex={0}
+      aria-pressed={selected}
+      onPointerDown={spawn}
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+      onMouseEnter={() => onHover(true)}
+      onMouseLeave={() => onHover(false)}
+      whileHover={{ y: -6 }}
+      whileTap={{ scale: 0.97 }}
+      animate={{ scale: selected ? 1 : 0.985 }}
+      transition={{ type: "spring", stiffness: 320, damping: 22 }}
+      className={`group relative h-[300px] rounded-[26px] overflow-hidden text-white bg-gradient-to-br from-brand-800 via-brand-700 to-brand-500 p-5 flex flex-col cursor-pointer outline-none transition-shadow duration-500 focus-visible:ring-4 focus-visible:ring-sky ${
+        selected
+          ? "shadow-[0_28px_50px_-22px_rgba(68,88,186,0.95)]"
+          : "shadow-[0_18px_40px_-30px_rgba(20,28,71,0.6)]"
+      }`}
+    >
+      <div className={`absolute -right-16 -top-16 w-56 h-56 rounded-full bg-sky/20 blur-2xl transition-transform duration-700 group-hover:scale-125 ${selected ? "scale-150" : ""}`} />
+
+      {/* Kilau yang menyapu kartu saat dipilih */}
+      {selected && (
+        <motion.span
+          key={`shine-${pulseKey}`}
+          aria-hidden
+          initial={{ x: "-120%" }}
+          animate={{ x: "220%" }}
+          transition={{ duration: 1.1, ease: [0.45, 0, 0.2, 1] }}
+          className="pointer-events-none absolute inset-y-0 -left-1/4 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+        />
+      )}
+
+      <RippleLayer ripples={ripples} />
+
+      {/* Cincin terpilih */}
+      <AnimatePresence>
+        {selected && (
+          <motion.span
+            aria-hidden
+            initial={{ opacity: 0, scale: 1.04 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 1.04 }}
+            transition={{ duration: 0.45, ease }}
+            className="pointer-events-none absolute inset-0 rounded-[26px] ring-2 ring-inset ring-sky/90"
+          />
+        )}
+      </AnimatePresence>
+
+      <div className="relative flex items-center justify-between text-[11px] tracking-[0.18em] uppercase text-white/70">
+        <span>{f.seatConfiguration} · {f.nRows} baris</span>
+        <AnimatePresence mode="wait" initial={false}>
+          {selected ? (
+            <motion.span
+              key="on"
+              initial={{ opacity: 0, scale: 0.6, y: -4 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.6 }}
+              transition={{ type: "spring", stiffness: 460, damping: 20 }}
+              className="inline-flex items-center gap-1 rounded-full bg-white text-brand-700 px-2.5 py-1 tracking-[0.12em] font-medium"
+            >
+              <Check className="w-3 h-3" strokeWidth={3} /> Dipilih
+            </motion.span>
+          ) : (
+            <motion.span key="off" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+              {f.capacity} kursi
+            </motion.span>
+          )}
+        </AnimatePresence>
+      </div>
+
+      <motion.div
+        key={selected ? `map-${pulseKey}` : "map"}
+        initial={selected ? { opacity: 0.4, scale: 0.94 } : false}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 260, damping: 18 }}
+        className="relative flex-1 flex items-center"
+      >
+        <CabinSeatMap rows={f.nRows} left={f.leftSeats} right={f.rightSeats} playing={playing} className="w-full h-auto" />
+      </motion.div>
+
+      <div className="relative flex items-end justify-between gap-3">
+        <div>
+          <h3 className="text-[19px] font-medium leading-tight">{SHORT_NAME[f.id]}</h3>
+          <p className="text-[13px] text-white/70 mt-1">{SUBTITLE[f.id]}</p>
+        </div>
+        <motion.button
+          type="button"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onLogin();
+          }}
+          aria-label={`Simulasikan ${SHORT_NAME[f.id]}`}
+          animate={{ rotate: selected ? -45 : 0 }}
+          whileTap={{ scale: 0.85 }}
+          transition={{ type: "spring", stiffness: 380, damping: 18 }}
+          className={`w-10 h-10 rounded-full border flex items-center justify-center shrink-0 cursor-pointer transition-colors group-hover:bg-white group-hover:text-brand-700 ${
+            selected ? "bg-white text-brand-700 border-white" : "border-white/50"
+          }`}
+        >
+          <ArrowRight className="w-4 h-4" />
+        </motion.button>
+      </div>
+    </motion.article>
   );
 };

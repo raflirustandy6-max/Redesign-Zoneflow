@@ -17,6 +17,7 @@ import {
   Cpu,
   X,
   ArrowDown,
+  DoorOpen,
 } from "lucide-react";
 import {
   AircraftLayoutConfig,
@@ -1161,8 +1162,8 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
                 {/* Lorong Pesawat (1..nRows) */}
                 <div className="py-2 px-2 rounded-2xl bg-slate-950 border border-slate-800">
                   <div className="flex items-center justify-between text-[10px] text-slate-400 mb-1.5">
-                    <span className="font-semibold text-emerald-400">
-                      → PINTU MASUK DEPAN (Baris 1)
+                    <span className="font-semibold text-emerald-400 inline-flex items-center gap-1">
+                      <DoorOpen className="w-3 h-3" /> PINTU MASUK DEPAN (Baris 1)
                     </span>
                     <span className="font-mono text-[#9CC4EA]">
                       LORONG TUNGGAL KABIN ({scenario.layout.nRows} BARIS)
@@ -1318,7 +1319,10 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
                           : "bg-slate-800 border-slate-700 text-slate-300"
                       }`}
                     >
-                      #{d.queue_position} {d.seat_id} {d.has_bag ? "🧳" : ""}
+                      <span className="inline-flex items-center gap-1">
+                        #{d.queue_position} {d.seat_id}
+                        {d.has_bag && <Luggage className="w-3 h-3" aria-label="membawa bagasi" />}
+                      </span>
                     </button>
                   );
                 })}

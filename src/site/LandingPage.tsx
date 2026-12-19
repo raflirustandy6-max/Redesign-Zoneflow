@@ -14,6 +14,7 @@ import {
 import { BrandMark } from "./BrandMark";
 import { Brand } from "./Brand";
 import { NavUnderline } from "./NavUnderline";
+import { LandingBackdrop } from "./LandingBackdrop";
 import { IntroSplash, INTRO_DURATION } from "./IntroSplash";
 import { CabinSeatMap } from "./CabinSeatMap";
 import { AisleSimulation } from "./AisleSimulation";
@@ -105,7 +106,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
   const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
-    <div className="bg-white text-ink antialiased">
+    <div className="relative isolate bg-white text-ink antialiased">
+      <LandingBackdrop />
       {intro && <IntroSplash targetRef={brandRef} onDone={finishIntro} />}
       {/* Navigasi utama */}
       <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-md">
@@ -272,7 +274,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
       </section>
 
       {/* TENTANG (struktur Foto 2) */}
-      <section id="tentang" className="bg-mist py-24">
+      <section id="tentang" className="relative py-24">
         <motion.div {...reveal} className="mx-auto max-w-7xl px-6 lg:px-10">
           <div className="rounded-[36px] bg-white p-6 sm:p-10 lg:p-12 grid lg:grid-cols-[1fr_1.15fr] gap-10 lg:gap-14 items-center shadow-[0_30px_60px_-40px_rgba(20,28,71,0.3)]">
             <div className="lg:pl-4">

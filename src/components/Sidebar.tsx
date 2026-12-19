@@ -3,6 +3,7 @@ import { motion } from "motion/react";
 import { Info, LogOut, Check } from "lucide-react";
 import { AircraftLayoutConfig } from "../simulation/engine";
 import { Brand } from "../site/Brand";
+import { NavUnderline } from "../site/NavUnderline";
 
 export type NavTab = "aircraft" | "simulation" | "results";
 
@@ -69,7 +70,9 @@ const NavLinks: React.FC<{
   onSelectTab: (tab: NavTab) => void;
   hasSimulationResult: boolean;
   mobile?: boolean;
-}> = ({ activeTab, onSelectTab, hasSimulationResult, mobile }) => (
+}> = ({ activeTab, onSelectTab, hasSimulationResult, mobile }) => {
+  const [hover, setHover] = React.useState<NavTab | null>(null);
+  return (
   <>
     {MENU.map((item) => {
       const isActive = activeTab === item.id;
@@ -79,6 +82,10 @@ const NavLinks: React.FC<{
           key={item.id}
           type="button"
           onClick={() => onSelectTab(item.id)}
+          onMouseEnter={() => setHover(item.id)}
+          onMouseLeave={() => setHover(null)}
+          onFocus={() => setHover(item.id)}
+          onBlur={() => setHover(null)}
           aria-current={isActive ? "page" : undefined}
           className={`relative inline-flex items-center gap-2 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300 rounded ${
             isActive ? "text-ink font-medium" : "text-muted hover:text-ink"
@@ -95,7 +102,8 @@ const NavLinks: React.FC<{
               <Check className="w-3 h-3" />
             </motion.span>
           )}
-          {isActive && (
+          {hover === item.id && <NavUnderline layoutId={mobile ? "tech-line-m" : "tech-line"} />}
+          {isActive && hover === null && (
             <motion.span
               layoutId={mobile ? "tech-dots-m" : "tech-dots"}
               transition={{ type: "spring", stiffness: 420, damping: 34 }}
@@ -110,7 +118,8 @@ const NavLinks: React.FC<{
       );
     })}
   </>
-);
+  );
+};
 
 const HeaderActions: React.FC<{
   initials: string;

@@ -116,9 +116,9 @@ export const AisleSimulation: React.FC<{ className?: string }> = ({ className = 
                 width={20}
                 height={20}
                 rx={5}
-                fill={on ? "#4458BA" : "#FFFFFF"}
-                stroke={on ? "#4458BA" : "#D5DBE6"}
-                strokeWidth={1.2}
+                fill={on ? "#4458BA" : "#F3F5FB"}
+                stroke={on ? "#4458BA" : "#A9B3D6"}
+                strokeWidth={1.6}
                 style={{ transition: "fill 250ms ease, stroke 250ms ease" }}
               />
             );

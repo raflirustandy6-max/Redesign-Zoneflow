@@ -7,7 +7,6 @@ import {
   AlertTriangle,
   Clock,
   Layers,
-  Plane,
   Users,
   Luggage,
   Play,
@@ -19,6 +18,7 @@ import {
   ArrowDown,
   DoorOpen,
 } from "lucide-react";
+import { BrandMark } from "../site/BrandMark";
 import {
   AircraftLayoutConfig,
   AzboOptimizationSummary,
@@ -530,7 +530,7 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex flex-col gap-1">
             <span className="text-[11px] font-semibold text-slate-500 flex items-center gap-1.5">
-              <Plane className="w-3.5 h-3.5 text-[#4458BA]" />
+              <BrandMark className="w-3.5 h-3.5 text-[#4458BA]" />
               Pilih Pesawat
             </span>
             <span className="text-sm font-semibold text-slate-900">
@@ -1064,7 +1064,7 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-800">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <Plane className="w-4 h-4 text-[#9CC4EA]" />
+                  <BrandMark className="w-4 h-4 text-[#9CC4EA]" />
                   <h4 className="text-base font-semibold text-white">
                     Animasi Denah Kabin dari Atas: {scenario.layout.name} (
                     {scenario.layout.seatConfiguration})

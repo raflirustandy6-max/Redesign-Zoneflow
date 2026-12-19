@@ -1,6 +1,5 @@
 import React, { useRef } from "react";
 import {
-  Plane,
   CheckCircle2,
   AlertTriangle,
   Users,
@@ -11,6 +10,7 @@ import {
   ChevronRight,
   DoorOpen,
 } from "lucide-react";
+import { BrandMark } from "../site/BrandMark";
 import {
   AIRCRAFT_LAYOUTS,
   AircraftLayoutConfig,
@@ -52,7 +52,7 @@ const MiniCabinSchematic: React.FC<{
     >
       <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-800 text-[10px] shrink-0">
         <span className="font-semibold text-[#9CC4EA] flex items-center gap-1 truncate">
-          <Plane className="w-3 h-3 shrink-0" />
+          <BrandMark className="w-3 h-3 shrink-0" />
           <span>
             Denah Kabin Utuh ({layout.seatConfiguration} • {layout.nRows} Baris)
           </span>

@@ -6,11 +6,11 @@ import {
   Clock,
   AlertCircle,
   CheckCircle2,
-  Plane,
   ArrowLeft,
   Cpu,
   ShieldCheck,
 } from "lucide-react";
+import { BrandMark } from "../site/BrandMark";
 import {
   AircraftLayoutConfig,
   WEIBULL_SCALE_S,
@@ -145,7 +145,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
                 </p>
               </div>
               <div className="p-2.5 rounded-xl bg-sky-100/80 text-[#4458BA] shrink-0">
-                <Plane className="w-5 h-5" />
+                <BrandMark className="w-5 h-5" />
               </div>
             </div>
 
@@ -447,7 +447,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
                     style={{ left: `${pct}%` }}
                   >
                     <span className="grid place-items-center w-8 h-8 rounded-full bg-white text-brand-700 shadow-[0_0_0_6px_rgba(156,196,234,0.18)]">
-                      <Plane className="w-4 h-4 rotate-45" />
+                      <BrandMark className="w-4 h-4" />
                     </span>
                   </div>
                 </div>

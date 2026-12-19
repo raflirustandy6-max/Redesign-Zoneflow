@@ -1,5 +1,21 @@
-import React from "react";
-import { motion, useReducedMotion } from "motion/react";
+import React, { useEffect, useState } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+
+/** Berapa lama Elzo tampil sebelum menghilang sendiri (agar tampilan tetap profesional). */
+export const ELZO_SHOW_MS = 6000;
+
+/** true selama `ms` milidetik setelah `startAfterMs`, lalu false. `resetKey` memulai ulang hitungan. */
+export function useElzoVisible(ms = ELZO_SHOW_MS, startAfterMs = 0, resetKey?: unknown) {
+  const [visible, setVisible] = useState(true);
+  useEffect(() => {
+    setVisible(true);
+    const t = window.setTimeout(() => setVisible(false), startAfterMs + ms);
+    return () => window.clearTimeout(t);
+  }, [ms, startAfterMs, resetKey]);
+  return visible;
+}
+
+const hideTransition = { duration: 0.45, ease: [0.4, 0, 0.2, 1] as const };
 
 /** Aset maskot Elzo (SVG di public/assets/mascot). */
 export const mascotSrc = (name: string) => `${import.meta.env.BASE_URL}assets/mascot/${name}`;
@@ -49,8 +65,11 @@ export const ElzoStatus: React.FC<{
   className?: string;
   imgClassName?: string;
   bubbleTone?: "light" | "glass";
-}> = ({ pose, message, className = "", imgClassName = "w-40 sm:w-48", bubbleTone = "light" }) => {
+  /** Hilang sendiri setelah beberapa detik (default: ya). */
+  autoHide?: boolean;
+}> = ({ pose, message, className = "", imgClassName = "w-40 sm:w-48", bubbleTone = "light", autoHide = true }) => {
   const reduce = useReducedMotion();
+  const visible = useElzoVisible() || !autoHide;
   const loop =
     pose === "terbang"
       ? { animate: { x: [-14, 14, -14], y: [3, -8, 3], rotate: [-3, 2, -3] }, transition: { duration: 2.6, repeat: Infinity, ease: "easeInOut" as const } }
@@ -59,7 +78,13 @@ export const ElzoStatus: React.FC<{
         : { animate: { y: [0, -8, 0] }, transition: { duration: 2.4, repeat: Infinity, ease: "easeInOut" as const } };
 
   return (
-    <div className={`flex items-center justify-center gap-1 sm:gap-2 ${className}`}>
+    <AnimatePresence initial={false}>
+    {visible && (
+    <motion.div
+      key="elzo-status"
+      exit={{ opacity: 0, y: 16, height: 0, transition: hideTransition }}
+      className={`flex items-center justify-center gap-1 sm:gap-2 overflow-hidden ${className}`}
+    >
       <motion.div
         initial={{ opacity: 0, y: 30, scale: 0.6 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
@@ -76,19 +101,26 @@ export const ElzoStatus: React.FC<{
       <ElzoBubble tone={bubbleTone} className="max-w-[230px]">
         {message}
       </ElzoBubble>
-    </div>
+    </motion.div>
+    )}
+    </AnimatePresence>
   );
 };
 
 /**
  * Tombol bantuan "Tanya Elzo" yang melayang di pojok kanan bawah panel teknisi.
- * Hanya tampil di layar lebar (xl), tempat ada ruang kosong di samping konten sehingga tidak menutupi teks;
+ * Muncul sebentar untuk menyapa lalu menghilang sendiri. Hanya tampil di layar lebar (xl), tempat ada ruang kosong di samping konten sehingga tidak menutupi teks;
  * di layar kecil panduan tetap bisa dibuka lewat tombol info di header.
  */
 export const ElzoHelperButton: React.FC<{ onClick: () => void }> = ({ onClick }) => {
   const reduce = useReducedMotion();
+  const visible = useElzoVisible(ELZO_SHOW_MS, 800);
   return (
+    <AnimatePresence>
+    {visible && (
     <motion.button
+      key="elzo-helper"
+      exit={{ opacity: 0, scale: 0.6, y: 24, transition: hideTransition }}
       type="button"
       onClick={onClick}
       aria-label="Tanya Elzo: buka panduan ZoneFlow"
@@ -110,5 +142,7 @@ export const ElzoHelperButton: React.FC<{ onClick: () => void }> = ({ onClick })
         />
       </span>
     </motion.button>
+    )}
+    </AnimatePresence>
   );
 };

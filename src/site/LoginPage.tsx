@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, UserRound } from "lucide-react";
 import { Brand } from "./Brand";
@@ -87,6 +87,13 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
   const [angry, setAngry] = useState(false);
   const [busy, setBusy] = useState(false);
   const shake = useAnimationControls();
+
+  // Elzo marah hanya sebentar, lalu kembali tersenyum.
+  useEffect(() => {
+    if (!angry) return;
+    const t = window.setTimeout(() => setAngry(false), 5000);
+    return () => window.clearTimeout(t);
+  }, [angry, angryTries]);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();

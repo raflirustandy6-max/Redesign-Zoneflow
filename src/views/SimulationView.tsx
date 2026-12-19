@@ -516,6 +516,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
       {isEvaluating && (
         <ElzoStatus
           pose="terbang"
+            autoHide={false}
           message={<>Sedang menguji 12 metode boarding<span className="zf-dots" /></>}
         />
       )}

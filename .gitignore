@@ -4,8 +4,14 @@ dist/
 coverage/
 .DS_Store
 *.log
+__pycache__/
+.playwright-cli/
 .env*
 !.env.example
-# Data pengaduan (berisi data pribadi terenkripsi) — jangan pernah di-commit
-data/
-server.js
+!backend/.env.example
+!**/.env.example
+!backend/Dockerfile
+!backend/Dockerfile.export.txt
+!docker-compose.yml
+!EXPORT_MANIFEST.md
+

@@ -1,0 +1,245 @@
+import React, { useState } from "react";
+import { motion, useAnimationControls } from "motion/react";
+import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, UserRound } from "lucide-react";
+import { Brand } from "./Brand";
+import { DEMO_ACCOUNT, verifyTechnician } from "./auth";
+
+interface LoginPageProps {
+  onSuccess: (displayName: string, role: string) => void;
+  onBack: () => void;
+}
+
+const ease = [0.22, 1, 0.36, 1] as const;
+const photo = (name: string) => `${import.meta.env.BASE_URL}assets/photos/${name}`;
+
+export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
+  const [tab, setTab] = useState<"masuk" | "bantuan">("masuk");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPw, setShowPw] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const shake = useAnimationControls();
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    setError(null);
+    if (!username.trim() || !password) {
+      setError("Isi nama pengguna dan kata sandi terlebih dahulu.");
+      shake.start({ x: [0, -8, 8, -5, 5, 0], transition: { duration: 0.4 } });
+      return;
+    }
+    setBusy(true);
+    await new Promise((r) => setTimeout(r, 650));
+    if (verifyTechnician(username, password)) {
+      onSuccess(DEMO_ACCOUNT.displayName, DEMO_ACCOUNT.role);
+    } else {
+      setBusy(false);
+      setError("Nama pengguna atau kata sandi salah.");
+      shake.start({ x: [0, -8, 8, -5, 5, 0], transition: { duration: 0.4 } });
+    }
+  };
+
+  return (
+    <div className="min-h-screen w-full bg-gradient-to-br from-[#C9D5E2] via-[#DDE5EE] to-[#B7C6D8] p-3 sm:p-6 lg:p-8 flex items-center justify-center text-ink">
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.8, ease }}
+        className="relative w-full max-w-[1320px] min-h-[calc(100vh-24px)] sm:min-h-[calc(100vh-48px)] lg:min-h-[min(860px,calc(100vh-64px))] rounded-[26px] overflow-hidden bg-[#E2E9F1] shadow-[0_40px_80px_-40px_rgba(20,28,71,0.55)]"
+      >
+        {/* Foto langit (Foto 3, awan biru) dengan tepi gelombang aslinya; pesawat di lapisan terpisah */}
+        <div className="absolute inset-y-0 -right-[6px] hidden lg:block" style={{ aspectRatio: "1676 / 1956" }}>
+          <motion.img
+            src={photo("login-sky.webp")}
+            alt=""
+            initial={{ opacity: 0, x: 40 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 1.1, ease }}
+            className="absolute inset-0 w-full h-full"
+          />
+          <motion.div
+            initial={{ opacity: 0, x: "22%", y: "-4%" }}
+            animate={{ opacity: 1, x: "0%", y: "0%" }}
+            transition={{ duration: 1.8, delay: 0.35, ease }}
+            className="absolute inset-0 z-[5] pointer-events-none"
+          >
+            <motion.img
+              src={photo("login-plane.webp")}
+              alt="Pesawat penumpang terbang di atas awan pada siang hari"
+              animate={{ y: [0, -12, 0], rotate: [0, -0.8, 0] }}
+              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+              className="w-full h-full drop-shadow-[0_30px_28px_rgba(20,28,71,0.28)]"
+            />
+          </motion.div>
+        </div>
+
+        {/* Kembali ke beranda */}
+        <button
+          onClick={onBack}
+          className="absolute top-6 right-6 sm:top-8 sm:right-10 z-20 inline-flex items-center gap-2 h-10 px-4 rounded-full text-sm font-medium cursor-pointer transition-colors text-ink lg:text-white bg-white/70 lg:bg-white/15 hover:bg-white lg:hover:bg-white/25 backdrop-blur"
+        >
+          <ArrowLeft className="w-4 h-4" /> Beranda
+        </button>
+
+        {/* Konten kiri */}
+        <div className="relative z-10 min-h-[inherit] flex flex-col px-6 sm:px-12 lg:px-16 pt-7 sm:pt-9 pb-10 lg:w-[50%]">
+          <button onClick={onBack} className="self-start cursor-pointer" aria-label="Kembali ke beranda">
+            <Brand subtitle="Ruang Kendali Teknisi" animated delay={0.25} />
+          </button>
+
+          <div className="mt-14 lg:mt-[9vh]">
+            <motion.p
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.25, ease }}
+              className="text-[22px] sm:text-[26px] font-light tracking-[-0.01em]"
+            >
+              Satu Kabin, Banyak Kemungkinan
+            </motion.p>
+            <h1 className="mt-2 font-display uppercase leading-[0.92] tracking-[0.005em] text-[56px] sm:text-[76px] lg:text-[88px]">
+              {["Masuk ke", "Ruang Teknisi"].map((line, i) => (
+                <span key={line} className="block overflow-hidden">
+                  <motion.span
+                    initial={{ y: "105%" }}
+                    animate={{ y: 0 }}
+                    transition={{ duration: 0.9, delay: 0.35 + i * 0.12, ease }}
+                    className={`block ${i === 0 ? "text-brand-800" : "text-brand-500"}`}
+                  >
+                    {line}
+                  </motion.span>
+                </span>
+              ))}
+            </h1>
+          </div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.6, ease }}
+            className="mt-10 w-full max-w-[420px]"
+          >
+            <div className="flex gap-1">
+              {(
+                [
+                  ["masuk", "Masuk"],
+                  ["bantuan", "Akun Demo"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => setTab(id)}
+                  className={`relative px-6 h-10 rounded-t-xl text-[13px] font-medium cursor-pointer transition-colors ${
+                    tab === id ? "bg-white text-brand-600" : "bg-white/50 text-muted hover:text-ink"
+                  }`}
+                >
+                  {label}
+                  {tab === id && <motion.i layoutId="login-tab" className="absolute left-5 right-5 top-0 h-[3px] rounded-b bg-brand-500" />}
+                </button>
+              ))}
+            </div>
+
+            <motion.div animate={shake} className="rounded-b-2xl rounded-tr-2xl bg-white p-6 shadow-[0_24px_48px_-28px_rgba(20,28,71,0.45)]">
+              {tab === "masuk" ? (
+                <form onSubmit={submit} className="flex flex-col gap-3.5" noValidate>
+                  <label className="block">
+                    <span className="sr-only">Nama pengguna</span>
+                    <span className="flex items-center gap-3 h-12 px-4 rounded-xl bg-mist border border-transparent focus-within:border-brand-300 focus-within:bg-white transition-colors">
+                      <UserRound className="w-4 h-4 text-brand-500 shrink-0" />
+                      <input
+                        id="login-username"
+                        autoComplete="username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="Nama pengguna"
+                        className="flex-1 min-w-0 bg-transparent outline-none text-sm placeholder:text-muted/80"
+                      />
+                    </span>
+                  </label>
+                  <label className="block">
+                    <span className="sr-only">Kata sandi</span>
+                    <span className="flex items-center gap-3 h-12 px-4 rounded-xl bg-mist border border-transparent focus-within:border-brand-300 focus-within:bg-white transition-colors">
+                      <LockKeyhole className="w-4 h-4 text-brand-500 shrink-0" />
+                      <input
+                        id="login-password"
+                        type={showPw ? "text" : "password"}
+                        autoComplete="current-password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Kata sandi"
+                        className="flex-1 min-w-0 bg-transparent outline-none text-sm placeholder:text-muted/80"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPw((v) => !v)}
+                        aria-label={showPw ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
+                        className="text-muted hover:text-ink cursor-pointer"
+                      >
+                        {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                      </button>
+                    </span>
+                  </label>
+
+                  {error && (
+                    <p role="alert" className="text-[13px] text-rose-600 -mt-1">
+                      {error}
+                    </p>
+                  )}
+
+                  <button
+                    type="submit"
+                    disabled={busy}
+                    className="mt-2 h-12 rounded-xl bg-brand-500 hover:bg-brand-600 disabled:opacity-80 text-white text-sm font-medium inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  >
+                    {busy ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                    {busy ? "Memeriksa akun..." : "Masuk ke Panel Teknisi"}
+                  </button>
+                </form>
+              ) : (
+                <div className="text-sm">
+                  <p className="text-muted leading-relaxed">Gunakan akun berikut untuk mencoba panel teknisi pada prototipe ini.</p>
+                  <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 rounded-xl bg-mist p-4">
+                    <dt className="text-muted">Nama pengguna</dt>
+                    <dd className="font-medium">{DEMO_ACCOUNT.username}</dd>
+                    <dt className="text-muted">Kata sandi</dt>
+                    <dd className="font-medium">{DEMO_ACCOUNT.password}</dd>
+                  </dl>
+                  <button
+                    onClick={() => {
+                      setUsername(DEMO_ACCOUNT.username);
+                      setPassword(DEMO_ACCOUNT.password);
+                      setTab("masuk");
+                    }}
+                    className="mt-4 w-full h-11 rounded-xl border border-brand-200 text-brand-600 hover:bg-brand-50 font-medium inline-flex items-center justify-center gap-2 cursor-pointer transition-colors"
+                  >
+                    <KeyRound className="w-4 h-4" /> Isi Otomatis
+                  </button>
+                </div>
+              )}
+            </motion.div>
+          </motion.div>
+
+          {/* Pesawat versi ponsel */}
+          <motion.div
+            initial={{ x: 80, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ duration: 1.4, delay: 0.5, ease }}
+            className="lg:hidden mt-auto pt-10"
+          >
+            <div className="relative rounded-3xl overflow-hidden h-56">
+              <img src={photo("clouds-sea.webp")} alt="" className="absolute inset-0 w-full h-full object-cover" />
+              <motion.img
+                src={photo("plane-side.webp")}
+                alt="Pesawat penumpang terbang di atas awan"
+                animate={{ y: [0, -8, 0] }}
+                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+                className="absolute left-[4%] top-[16%] w-[110%] max-w-none h-auto drop-shadow-[0_20px_20px_rgba(20,28,71,0.25)]"
+              />
+            </div>
+          </motion.div>
+        </div>
+      </motion.div>
+    </div>
+  );
+};

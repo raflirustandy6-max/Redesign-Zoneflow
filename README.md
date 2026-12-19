@@ -1,54 +1,82 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# ZoneFlow — Aircraft Boarding Simulation & Optimization (AZBO V2)
 
-# Run and deploy your AI Studio app
-
-This contains everything you need to run your app locally.
-
-View your app in AI Studio: https://ai.studio/apps/6662be5f-4952-4d1d-a0f1-f71598424300
-
-## Run Locally
-
-**Prerequisites:**  Node.js
-
-
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+Prototipe ilmiah **ZoneFlow** untuk kompetisi esai ilmiah **LOGIKA UI 2026 (Subtema Teknologi Komputasi)**. Mengimplementasikan kerangka **AZBO (*Aircraft Zone-Based Boarding Optimization*)** berbasis simulasi sel lorong fisik (*discrete-time cellular aisle simulation*) dan *Genetic Algorithm* (GA) dengan jumlah zona variabel $K \in \{1, \dots, N\}$ serta evaluasi 2-tahap menggunakan *Common Random Numbers* (CRN).
 
 ---
 
-## Modul 8 — Complaint & Audit
+## Tampilan Baru (Redesign UI/UX 2026)
 
-Aplikasi kini berjalan sebagai **full-stack** (Express + Vite) agar pengaduan tersimpan di server.
+Antarmuka dirancang ulang dengan React 19 + TypeScript + Vite + Tailwind CSS 4, animasi memakai `motion` (Framer Motion).
 
-> **Status: prototype demonstrasi untuk Integrity Policy Brief Competition ID FEST 2026.** Penyimpanan berkas JSON,
-> akun demo, dan notifikasi simulasi belum layak untuk menerima pengaduan masyarakat sesungguhnya, dan portal ini
-> belum terintegrasi dengan sistem KLH/BPLH, OJK, maupun instansi lain.
+| Rute | Halaman |
+| --- | --- |
+| `#/` | Landing page dengan intro logo beranimasi (tampil sekali per sesi) |
+| `#/masuk` | Login teknisi |
+| `#/teknisi` | Panel teknisi: Pesawat → Simulasi → Hasil (wajib login) |
 
-Identitas: **Carbon Integrity Portal** (identitas utama), dengan **EcoTrace** sebagai nama aplikasi.
+- **Akun demo teknisi:** `teknisi` / `zoneflow2026` (pengecekan masih di sisi klien, lihat `src/site/auth.ts`; ganti dengan autentikasi backend sebelum dipakai publik).
+- Komponen tampilan baru ada di `src/site/` (landing, login, intro logo, banner halaman, transisi). Foto ada di `public/assets/photos/`.
+- Font: Outfit (teks), Inter Tight (logo), Anton (judul login), dipasang lewat paket `@fontsource`, tanpa Google Fonts.
+- Semua animasi otomatis dimatikan untuk pengguna yang mengaktifkan *reduce motion* di perangkatnya.
+
+---
+
+## Fitur Utama Prototipe Final (AZBO V2)
+
+1. **Halaman 1 — Konfigurasi Penerbangan**:
+   - Katalog 4 tipe pesawat lorong tunggal terverifikasi (*Boeing 737-800 / Airbus A320-200* 180 kursi, *ATR 72-600* 72 kursi, *Airbus A220-100* 125 kursi, *Boeing 737-700* 144 kursi).
+   - Okupansi kursi terkunci **100% penuh** ($n = \text{kapasitas}$) dan input persentase pembawa bagasi kabin ($0\%\text{–}100\%$) dengan perhitungan deterministik $n_b = \lfloor n \cdot \rho_b + 0.5 \rfloor$.
+   - Pengaturan parameter GA (`pop_size`, `generations`, `train_reps`, `test_reps`, `seed`, `zone_call_overhead_s`).
+2. **Halaman 2 — Proses Optimasi**:
+   - Pemantauan *real-time* pekerjaan optimasi dari backend Python (`/api/v2/azbo/jobs/{job_id}`).
+   - Progres generasi GA, jumlah kandidat fenotipe zona unik, rata-rata waktu training terbaik sementara, dan distribusi eksplorasi jumlah zona $K \in \{1, \dots, N\}$.
+3. **Halaman 3 — Hasil Rekomendasi**:
+   - Rekomendasi strategi kondisional terbaik di antara konfigurasi zona hasil GA (`GA_ZONE`), `WMA`, `BTF`, dan `RANDOM` yang dievaluasi pada replikasi testing baru dengan Common Random Numbers.
+   - Rincian jumlah zona $K$, batas baris tiap zona, urutan pemanggilan zona, aturan internal zona (`WMA_IN_ZONE` / `BTF_IN_ZONE`), rata-rata waktu boarding, simpangan baku sampel ($s$), 95% CI, nilai min/maks, tabel *Paired Comparison*, dan deteksi ekuivalensi strategi.
+4. **Halaman 4 — Visualisasi Simulasi**:
+   - Animasi interaktif denah kabin dan sel lorong fisik (`0.4 m` per sel, 2 sel per baris) yang digerakkan langsung oleh *event log* (`trace`) dari backend Python.
+5. **Halaman 5 — Metodologi**:
+   - Dokumentasi lengkap formulasi matematika AZBO, vektor biner pemotongan zona $K = 1 + \sum_{j=1}^{N-1} c_j$, tabel distribusi probabilitas (*Truncated Normal*, *Weibull*, *Triangular*), referensi jurnal ilmiah, dan batasan penelitian.
+
+---
+
+## Cara Menjalankan Secara Lokal
+
+### 1. Jalankan Backend Python (Port 8001)
+```bash
+pip install -r backend/requirements.txt
+python3 backend/run_server.py
+```
+Backend FastAPI akan aktif di `http://127.0.0.1:8001` (cek kesehatan di `http://127.0.0.1:8001/api/v2/azbo/health`).
+
+### 2. Jalankan Frontend React + Vite (Port 3000)
+```bash
+npm install
+npm run dev
+```
+Buka `http://localhost:3000`. Vite secara otomatis meneruskan (*proxy*) seluruh permintaan `/api/*` ke `http://127.0.0.1:8001`.
+
+---
+
+## Cara Menjalankan Pengujian (Unit & Integration Tests)
 
 ```bash
-npm install --legacy-peer-deps   # .npmrc sudah menyetel legacy-peer-deps=true, jadi `npm install` biasa juga jalan
-cp .env.example .env.local       # isi COMPLAINT_ENCRYPTION_KEY & SESSION_SECRET untuk production
-npm run dev                      # http://localhost:3000  (server + frontend)
-npm test                         # 29 test: logika pengaduan, API & keamanan, carbonCalc
-npm run lint                     # tsc --noEmit
-npm run build && npm start       # production
+# 1. Jalankan seluruh 52 unit & integration test Python (termasuk test_azbo_v2.py)
+PYTHONPATH=backend python3 -m unittest discover -s backend/tests -v
+
+# 2. Periksa tipe TypeScript dan kompilasi produksi frontend
+npm run lint
+npm run build
 ```
 
-- Publik: menu **Pengaduan** di Open Publik (ajukan, lacak dengan tiket + kode akses, statistik transparansi).
-- Petugas: di halaman login pilih **Petugas Pengaduan / Komite / Regulator** atau buka `/?mode=pengaduan-admin`.
-  Mode dev menampilkan akun demo; di production akun diambil dari `COMPLAINT_USERS`.
-- Integrasi KLH (e-GAKKUM LH, SP4N-LAPOR!) **belum ada**: sistem hanya mengarahkan ke kanal resmi (link-out)
-  dan menyediakan ringkasan pengaduan untuk disalin/diunduh. Lihat `server/integrations.ts`.
-- Folder `data/` berisi data pribadi terenkripsi dan sudah diabaikan oleh git.
+---
 
-- Test lama fitur "Registri Publik SRN" (iterasi AI Studio terdahulu yang sudah tidak ada di kode/UI) diarsipkan di
-  `docs/legacy-tests/carbonCalc.srn-legacy.test.ts.txt`. `src/utils/carbonCalc.test.ts` kini menguji fungsi yang benar-benar dipakai.
-- Deploy ke AI Studio/Cloud Run: disk tidak permanen, data pengaduan hilang saat instance berganti. Isi
-  `COMPLAINT_ENCRYPTION_KEY`, `SESSION_SECRET`, dan `COMPLAINT_USERS` sebagai secret; tanpa `NODE_ENV=production`
-  akun demo aktif dan kata sandinya tampil di halaman login petugas.
+## Deployment Publik (Frontend Statis + Backend Python Terpisah)
+
+Karena **GitHub Pages** hanya menyajikan file statis dan tidak dapat menjalankan proses Python FastAPI:
+1. Deploy direktori `backend/` ke layanan container Python seperti **Google Cloud Run**, **Render**, atau **Railway** (lihat panduan lengkap di `DEPLOYMENT.md`).
+2. Saat melakukan build frontend untuk GitHub Pages / Vercel / Netlify, atur variabel environment:
+   ```bash
+   VITE_API_BASE_URL=https://<url-backend-python-anda>/api/v2/azbo
+   ```
+3. Atau gunakan `docker compose up --build -d` untuk menjalankan `zoneflow-backend` (port 8001) dan `zoneflow-frontend` (port 3000) secara bersamaan.

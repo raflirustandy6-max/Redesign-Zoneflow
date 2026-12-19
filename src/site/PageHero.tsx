@@ -46,7 +46,7 @@ export const PageHero: React.FC<Props> = ({ step, eyebrow, title, description, a
           alt=""
           animate={{ y: [0, -8, 0] }}
           transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-          className="w-full h-auto drop-shadow-[0_24px_24px_rgba(20,28,71,0.25)]"
+          className="w-full h-auto will-change-transform drop-shadow-[0_24px_24px_rgba(20,28,71,0.25)]"
         />
       </motion.div>
       <div className="absolute inset-0 bg-gradient-to-r from-brand-900/95 via-brand-800/70 to-brand-900/10" />

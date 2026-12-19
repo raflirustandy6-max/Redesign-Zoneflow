@@ -1,4 +1,5 @@
 import type {
+  AzboWorkerWarmupMessage,
   AzboWorkerRequestMessage,
   AzboWorkerResponseMessage,
   AzboWorkerRunPayload,
@@ -20,6 +21,28 @@ function getOrCreateAzboPyodideWorker(): Worker {
     );
   }
   return sharedWorker;
+}
+
+/**
+ * Mulai mengunduh & menyiapkan mesin Python (Pyodide) di latar belakang,
+ * agar simulasi pertama tidak perlu menunggu proses unduhan ~14 MB.
+ * Aman dipanggil berkali-kali; worker hanya memuat Pyodide sekali.
+ */
+let warmedUp = false;
+export function warmUpAzboPyodide(): void {
+  if (warmedUp) return;
+  try {
+    const worker = getOrCreateAzboPyodideWorker();
+    const baseUrl =
+      typeof import.meta !== "undefined" && import.meta.env?.BASE_URL
+        ? import.meta.env.BASE_URL
+        : "/";
+    const msg: AzboWorkerWarmupMessage = { type: "WARMUP", baseUrl };
+    worker.postMessage(msg);
+    warmedUp = true;
+  } catch {
+    // Browser tanpa Web Worker: biarkan simulasi menangani pesan kesalahannya sendiri.
+  }
 }
 
 /**

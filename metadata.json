@@ -1,6 +1,8 @@
 {
-  "name": "Carbon Integrity Portal (EcoTrace)",
-  "description": "Portal keterbukaan pemilik manfaat dan bagi hasil karbon yang ramah warga dalam Bahasa Indonesia.",
+  "name": "ZoneFlow",
+  "description": "Interactive Aircraft Boarding Simulation & Analytics Dashboard for exploring boarding methods and baggage sensitivity.",
   "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }

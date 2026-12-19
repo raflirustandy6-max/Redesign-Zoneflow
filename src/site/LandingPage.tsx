@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
 import {
   ArrowRight,
@@ -103,7 +103,25 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
   const heroImgY = useTransform(scrollY, [0, 700], [0, 40]);
   
   const [hoverNav, setHoverNav] = useState<string | null>(null);
-  const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const [activeNav, setActiveNav] = useState<string>("beranda");
+  const go = (id: string) => {
+    setActiveNav(id);
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  // Menu aktif mengikuti bagian yang sedang terlihat saat di-scroll.
+  useEffect(() => {
+    const els = NAV.map((n) => document.getElementById(n.id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => {
+        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (vis) setActiveNav(vis.target.id);
+      },
+      { rootMargin: "-35% 0px -55% 0px", threshold: [0, 0.25, 0.5, 1] }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
 
   return (
     <div className="relative isolate bg-white text-ink antialiased">
@@ -121,28 +139,26 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
             className="hidden lg:flex items-center gap-11 text-[15px]"
             onMouseLeave={() => setHoverNav(null)}
           >
-            {NAV.map((n, i) => (
-              <button
-                key={n.id}
-                onClick={() => go(n.id)}
-                onMouseEnter={() => setHoverNav(n.id)}
-                onFocus={() => setHoverNav(n.id)}
-                onBlur={() => setHoverNav(null)}
-                className={`relative py-1 cursor-pointer transition-colors ${
-                  i === 0 || hoverNav === n.id ? "text-ink" : "text-muted"
-                } ${i === 0 ? "font-medium" : ""}`}
-              >
-                {n.label}
-                {hoverNav === n.id && <NavUnderline layoutId="landing-nav-line" />}
-                {i === 0 && hoverNav === null && (
-                  <span className="absolute left-1/2 -translate-x-1/2 -bottom-2.5 flex gap-[3px]">
-                    {[0, 1, 2, 3].map((d) => (
-                      <i key={d} className="w-[3px] h-[3px] rounded-full bg-ink inline-block" />
-                    ))}
-                  </span>
-                )}
-              </button>
-            ))}
+            {NAV.map((n) => {
+              const isActive = activeNav === n.id;
+              const lineHere = (hoverNav ?? activeNav) === n.id;
+              return (
+                <button
+                  key={n.id}
+                  onClick={() => go(n.id)}
+                  onMouseEnter={() => setHoverNav(n.id)}
+                  onFocus={() => setHoverNav(n.id)}
+                  onBlur={() => setHoverNav(null)}
+                  aria-current={isActive ? "true" : undefined}
+                  className={`relative py-1 cursor-pointer transition-colors ${
+                    isActive || hoverNav === n.id ? "text-ink" : "text-muted"
+                  } ${isActive ? "font-medium" : ""}`}
+                >
+                  {n.label}
+                  {lineHere && <NavUnderline layoutId="landing-nav-line" />}
+                </button>
+              );
+            })}
           </nav>
           <button
             onClick={onLogin}

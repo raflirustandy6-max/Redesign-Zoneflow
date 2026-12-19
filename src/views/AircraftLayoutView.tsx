@@ -1,4 +1,6 @@
-import React, { useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useRipple, RippleLayer } from "../site/Ripple";
 import {
   CheckCircle2,
   AlertTriangle,
@@ -39,8 +41,12 @@ interface AircraftLayoutViewProps {
 const MiniCabinSchematic: React.FC<{
   layout: AircraftLayoutConfig;
   isSelected: boolean;
-}> = ({ layout, isSelected }) => {
+  pulseKey?: number;
+}> = ({ layout, isSelected, pulseKey = 0 }) => {
   const allRows = Array.from({ length: layout.nRows }, (_, i) => i + 1);
+  // Saat kartu dipilih, kursi menyala bergelombang dari depan ke ekor.
+  const wave = (r: number): React.CSSProperties | undefined =>
+    isSelected ? { animation: `zf-seat-wave 0.9s ease-out ${r * 22}ms both` } : undefined;
 
   return (
     <div
@@ -83,7 +89,7 @@ const MiniCabinSchematic: React.FC<{
         >
           {allRows.map((r) => (
             <div
-              key={r}
+              key={`${r}-${isSelected ? pulseKey : "idle"}`}
               className="flex flex-col items-stretch justify-center gap-[1px] min-w-0"
             >
               {/* Kursi Sisi Kiri */}
@@ -93,6 +99,7 @@ const MiniCabinSchematic: React.FC<{
                     key={s}
                     className="h-[10px] rounded-[1.5px] bg-sky-900/85 border border-sky-500/40 text-[5.5px] font-mono text-sky-200 flex items-center justify-center leading-none select-none"
                     title={`Baris ${r} Kursi ${s}`}
+                    style={wave(r)}
                   >
                     {s}
                   </div>
@@ -111,6 +118,7 @@ const MiniCabinSchematic: React.FC<{
                     key={s}
                     className="h-[10px] rounded-[1.5px] bg-sky-900/85 border border-sky-500/40 text-[5.5px] font-mono text-sky-200 flex items-center justify-center leading-none select-none"
                     title={`Baris ${r} Kursi ${s}`}
+                    style={wave(r)}
                   >
                     {s}
                   </div>
@@ -145,6 +153,12 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
   onProceedToSimulation,
 }) => {
   const carouselRef = useRef<HTMLDivElement | null>(null);
+  const [pulseKey, setPulseKey] = useState(0);
+
+  const handleSelect = (layout: AircraftLayoutConfig) => {
+    setPulseKey((k) => k + 1);
+    onSelectLayout(layout);
+  };
 
   const validPaxForPreview = selectedLayout.capacity;
   const parsedBagPct =
@@ -202,9 +216,20 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
               <span className="font-semibold text-slate-500">
                 Layout Terpilih:
               </span>
-              <strong className="font-semibold text-[#4458BA]">
-                {selectedLayout.name}
-              </strong>
+              <span className="relative inline-flex overflow-hidden">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.strong
+                    key={selectedLayout.id}
+                    initial={{ y: "110%", opacity: 0 }}
+                    animate={{ y: 0, opacity: 1 }}
+                    exit={{ y: "-110%", opacity: 0 }}
+                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
+                    className="font-semibold text-[#4458BA] inline-block"
+                  >
+                    {selectedLayout.name}
+                  </motion.strong>
+                </AnimatePresence>
+              </span>
             </div>
 
             <div className="inline-flex items-center gap-1.5">
@@ -236,26 +261,16 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
           aria-label="Carousel Katalog Layout Kabin Pesawat"
           className="zoneflow-scrollbar flex items-stretch gap-4 overflow-x-auto pb-3 pt-1 px-1 scroll-smooth snap-x snap-mandatory focus:outline-none"
         >
-          {AIRCRAFT_LAYOUTS.map((layout) => {
-            const isSelected = layout.id === selectedLayout.id;
-            return (
-              <div
-                key={layout.id}
-                role="button"
-                tabIndex={0}
-                onClick={() => onSelectLayout(layout)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    onSelectLayout(layout);
-                  }
-                }}
-                className={`w-[390px] sm:w-[450px] lg:w-[480px] shrink-0 snap-start text-left rounded-3xl p-5 border-2 transition-all duration-200 flex flex-col gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4458BA] ${
-                  isSelected
-                    ? "bg-white border-[#4458BA] shadow-md shadow-[#4458BA]/10 ring-2 ring-[#9CC4EA]/40"
-                    : "bg-white/95 border-slate-200/90 hover:border-[#6577CB] hover:shadow-xs"
-                }`}
-              >
+          {AIRCRAFT_LAYOUTS.map((layout) => (
+            <CatalogCard
+              key={layout.id}
+              layout={layout}
+              isSelected={layout.id === selectedLayout.id}
+              pulseKey={pulseKey}
+              onSelect={() => handleSelect(layout)}
+            >
+              {(isSelected) => (
+              <>
                 {/* Baris 1: Kategori, Badge Baseline, & Status Pilihan (Tinggi Tetap) */}
                 <div className="h-7 flex items-center justify-between gap-2 shrink-0">
                   <div className="flex items-center gap-1.5 min-w-0 overflow-hidden">
@@ -269,16 +284,23 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
                     )}
                   </div>
 
-                  <div
-                    className={`px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shrink-0 ${
-                      isSelected
-                        ? "bg-[#4458BA] text-white"
-                        : "bg-slate-100 text-slate-600"
-                    }`}
-                  >
-                    {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
-                    <span>{isSelected ? "Aktif" : "Pilih"}</span>
-                  </div>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.div
+                      key={isSelected ? "aktif" : "pilih"}
+                      initial={{ opacity: 0, scale: 0.6, y: -4 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.6 }}
+                      transition={{ type: "spring", stiffness: 480, damping: 22 }}
+                      className={`px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shrink-0 ${
+                        isSelected
+                          ? "bg-[#4458BA] text-white shadow-[0_6px_14px_-6px_rgba(68,88,186,0.9)]"
+                          : "bg-slate-100 text-slate-600 group-hover:bg-[#EEF1FB] group-hover:text-[#4458BA] transition-colors"
+                      }`}
+                    >
+                      {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
+                      <span>{isSelected ? "Aktif" : "Pilih"}</span>
+                    </motion.div>
+                  </AnimatePresence>
                 </div>
 
                 {/* Baris 2: Nama Pesawat & Varian (Tinggi Tetap agar Denah Sejajar) */}
@@ -329,18 +351,25 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
 
                 {/* Baris 4: Mini Skema Denah Kabin Utuh (Sejajar & Tanpa Scrollbar Internal) */}
                 <div className="mt-auto pt-1 shrink-0">
-                  <MiniCabinSchematic layout={layout} isSelected={isSelected} />
+                  <MiniCabinSchematic layout={layout} isSelected={isSelected} pulseKey={pulseKey} />
                 </div>
-              </div>
-            );
-          })}
+              </>
+              )}
+            </CatalogCard>
+          ))}
         </div>
       </div>
 
       {/* 2. Susunan Vertikal: Denah Kabin dari Atas di Atas, Form Input Skenario di Bawah */}
       <div className="flex flex-col gap-6">
         {/* Bagian Atas: Denah Kabin dari Atas (Lebar Penuh) */}
-        <div className="bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-lg text-slate-200 flex flex-col gap-4">
+        <motion.div
+          key={selectedLayout.id}
+          initial={pulseKey > 0 ? { opacity: 0.35, y: 18, scale: 0.985 } : false}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 220, damping: 24 }}
+          className="bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-lg text-slate-200 flex flex-col gap-4"
+        >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
             <div>
               <div className="flex items-center gap-2">
@@ -519,7 +548,7 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
               </div>
             </div>
           </div>
-        </div>
+        </motion.div>
 
         {/* Bagian Bawah: Kondisi Penumpang (100% Terisi) & Persentase Penumpang Membawa Bagasi */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs flex flex-col gap-6">
@@ -699,5 +728,66 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
         </div>
       </div>
     </div>
+  );
+};
+
+/**
+ * Kartu katalog pesawat dengan umpan balik klik: tekan mengecil, gelombang cahaya
+ * dari titik klik, kilau yang menyapu kartu, dan kartu terpilih digeser ke tampilan.
+ */
+const CatalogCard: React.FC<{
+  layout: AircraftLayoutConfig;
+  isSelected: boolean;
+  pulseKey: number;
+  onSelect: () => void;
+  children: (isSelected: boolean) => React.ReactNode;
+}> = ({ layout, isSelected, pulseKey, onSelect, children }) => {
+  const { ripples, spawn } = useRipple();
+  const ref = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (isSelected && pulseKey > 0) {
+      ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+    }
+  }, [isSelected, pulseKey]);
+
+  return (
+    <motion.div
+      ref={ref}
+      role="button"
+      tabIndex={0}
+      aria-pressed={isSelected}
+      aria-label={`Pilih ${layout.name}`}
+      onPointerDown={spawn}
+      onClick={onSelect}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect();
+        }
+      }}
+      whileHover={{ y: -4 }}
+      whileTap={{ scale: 0.97 }}
+      animate={isSelected && pulseKey > 0 ? { scale: [0.97, 1.015, 1] } : { scale: 1 }}
+      transition={{ type: "spring", stiffness: 340, damping: 22 }}
+      className={`group relative overflow-hidden w-[390px] sm:w-[450px] lg:w-[480px] shrink-0 snap-start text-left rounded-3xl p-5 border-2 transition-[border-color,box-shadow,background-color] duration-300 flex flex-col gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4458BA] ${
+        isSelected
+          ? "bg-white border-[#4458BA] shadow-[0_22px_40px_-22px_rgba(68,88,186,0.75)] ring-4 ring-[#9CC4EA]/35"
+          : "bg-white/95 border-slate-200/90 hover:border-[#6577CB] hover:shadow-[0_18px_34px_-26px_rgba(20,28,71,0.5)]"
+      }`}
+    >
+      <RippleLayer ripples={ripples} color="rgba(68,88,186,0.16)" />
+      {isSelected && pulseKey > 0 && (
+        <motion.span
+          key={`shine-${pulseKey}`}
+          aria-hidden
+          initial={{ x: "-130%" }}
+          animate={{ x: "260%" }}
+          transition={{ duration: 1.1, ease: [0.45, 0, 0.2, 1] }}
+          className="pointer-events-none absolute inset-y-0 -left-1/4 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#9CC4EA]/35 to-transparent z-[1]"
+        />
+      )}
+      <div className="relative z-[2] flex flex-col gap-3 flex-1">{children(isSelected)}</div>
+    </motion.div>
   );
 };

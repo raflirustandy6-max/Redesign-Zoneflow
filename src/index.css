@@ -257,3 +257,13 @@ html { scroll-behavior: smooth; }
   .zf-reveal { opacity: 1; transform: none; transition: none; }
   .zf-grow { animation: none; }
 }
+
+/* Kursi katalog menyala bergelombang saat pesawat dipilih */
+@keyframes zf-seat-wave {
+  0% { background-color: rgba(12, 74, 110, 0.85); box-shadow: none; }
+  35% { background-color: #9CC4EA; border-color: #EEF1FB; box-shadow: 0 0 6px rgba(156, 196, 234, 0.9); color: #141C47; }
+  100% { background-color: rgba(12, 74, 110, 0.85); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [style*="zf-seat-wave"] { animation: none !important; }
+}

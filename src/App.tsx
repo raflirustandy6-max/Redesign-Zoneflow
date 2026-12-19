@@ -6,6 +6,7 @@
 import React, { useState, useMemo, useCallback, useRef, useEffect, Suspense, lazy } from "react";
 import { Sidebar, NavTab } from "./components/Sidebar";
 import { InfoModal } from "./components/InfoModal";
+import { ElzoHelperButton } from "./site/Elzo";
 import { DemoSessionInfo } from "./components/DemoLoginView";
 import { LandingPage } from "./site/LandingPage";
 import { LoginPage } from "./site/LoginPage";
@@ -388,6 +389,8 @@ export default function App() {
       </AnimatePresence>
 
       {/* Modal Integritas Sumber Data & Batasan Ilmiah */}
+      <ElzoHelperButton onClick={() => setIsInfoModalOpen(true)} />
+
       <InfoModal
         isOpen={isInfoModalOpen}
         onClose={() => setIsInfoModalOpen(false)}

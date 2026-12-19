@@ -200,30 +200,30 @@ html { scroll-behavior: smooth; }
 }
 /* Latar belakang landing */
 .zf-dots {
-  background-image: radial-gradient(rgba(68, 88, 186, 0.28) 1.2px, transparent 1.3px);
+  background-image: radial-gradient(rgba(68, 88, 186, 0.36) 1.5px, transparent 1.6px);
   background-size: 24px 24px;
-  -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.35) 18%, rgba(0,0,0,.6) 45%, rgba(0,0,0,.3) 75%, #000 100%);
-  mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.35) 18%, rgba(0,0,0,.6) 45%, rgba(0,0,0,.3) 75%, #000 100%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.6) 18%, rgba(0,0,0,.8) 45%, rgba(0,0,0,.55) 75%, #000 100%);
+  mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.6) 18%, rgba(0,0,0,.8) 45%, rgba(0,0,0,.55) 75%, #000 100%);
 }
 .zf-glow {
   position: absolute;
   border-radius: 9999px;
   filter: blur(90px);
-  opacity: 0.8;
+  opacity: 1;
 }
-.zf-glow-a { background: radial-gradient(circle, #B9C4EC 0%, rgba(185,196,236,0) 70%); animation: zf-drift-a 22s ease-in-out infinite alternate; }
-.zf-glow-b { background: radial-gradient(circle, #9CC4EA 0%, rgba(156,196,234,0) 70%); animation: zf-drift-b 26s ease-in-out infinite alternate; }
+.zf-glow-a { background: radial-gradient(circle, #8E9EDD 0%, rgba(142,158,221,0) 70%); animation: zf-drift-a 22s ease-in-out infinite alternate; }
+.zf-glow-b { background: radial-gradient(circle, #7FB2E5 0%, rgba(127,178,229,0) 70%); animation: zf-drift-b 26s ease-in-out infinite alternate; }
 @keyframes zf-drift-a { from { transform: translate3d(0,0,0) scale(1); } to { transform: translate3d(60px,40px,0) scale(1.08); } }
 @keyframes zf-drift-b { from { transform: translate3d(0,0,0) scale(1.05); } to { transform: translate3d(-70px,30px,0) scale(0.95); } }
 .zf-route {
-  stroke: #8E9EDD;
-  stroke-opacity: 0.6;
-  stroke-width: 1.6;
-  stroke-dasharray: 2 10;
+  stroke: #6577CB;
+  stroke-opacity: 0.75;
+  stroke-width: 2.4;
+  stroke-dasharray: 3 10;
   stroke-linecap: round;
   animation: zf-route-flow 14s linear infinite;
 }
-.zf-route-slow { stroke: #9CC4EA; stroke-opacity: 0.6; animation-duration: 22s; }
+.zf-route-slow { stroke: #7FB2E5; stroke-opacity: 0.85; animation-duration: 22s; }
 @keyframes zf-route-flow { to { stroke-dashoffset: -240; } }
 @media (prefers-reduced-motion: reduce) {
   .zf-glow-a, .zf-glow-b, .zf-route { animation: none; }

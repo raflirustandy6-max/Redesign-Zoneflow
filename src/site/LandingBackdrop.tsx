@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 
 /**
  * Lapisan latar belakang landing page:
@@ -7,8 +7,25 @@ import React from "react";
  * - garis jalur terbang putus-putus yang mengalir.
  * Semua elemen dekoratif, tidak bisa diklik, dan berhenti bila pengguna memilih reduce motion.
  */
-export const LandingBackdrop: React.FC = () => (
-  <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+export const LandingBackdrop: React.FC = () => {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Hentikan sementara animasi elemen latar yang sedang tidak terlihat di layar,
+  // supaya laptop/HP tidak menggambar ulang sesuatu yang tidak dilihat.
+  useEffect(() => {
+    const host = ref.current;
+    if (!host || typeof IntersectionObserver === "undefined") return;
+    const items = Array.from(host.querySelectorAll<HTMLElement | SVGElement>(".zf-glow, svg"));
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.target.classList.toggle("zf-offscreen", !e.isIntersecting)),
+      { rootMargin: "150px 0px" }
+    );
+    items.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, []);
+
+  return (
+  <div ref={ref} aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
     {/* Pola titik */}
     <div className="zf-dots absolute inset-0" />
 
@@ -34,3 +51,4 @@ export const LandingBackdrop: React.FC = () => (
     </svg>
   </div>
 );
+};

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { motion, AnimatePresence, useScroll, useTransform } from "motion/react";
+import { motion, AnimatePresence, useInView, useScroll, useTransform } from "motion/react";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -108,6 +108,9 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
 
   const { scrollY } = useScroll();
   const heroImgY = useTransform(scrollY, [0, 700], [0, 40]);
+  // Pesawat hero hanya "melayang" saat area hero terlihat (hemat kerja saat sudah di-scroll jauh).
+  const heroRef = useRef<HTMLDivElement>(null);
+  const heroInView = useInView(heroRef, { margin: "100px 0px" });
   
   const [hoverNav, setHoverNav] = useState<string | null>(null);
   const [activeNav, setActiveNav] = useState<string>("beranda");
@@ -135,7 +138,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
       <LandingBackdrop />
       {intro && <IntroSplash targetRef={brandRef} onDone={finishIntro} />}
       {/* Navigasi utama */}
-      <header className="sticky top-0 z-50 bg-white/85 backdrop-blur-md">
+      <header className="sticky top-0 z-50 bg-white/90 backdrop-blur-sm">
         <div className="mx-auto max-w-7xl px-6 lg:px-10 h-[84px] flex items-center justify-between">
           <button onClick={() => go("beranda")} className="cursor-pointer relative" aria-label="ZoneFlow, ke atas">
             <span className={`transition-opacity duration-300 ${intro ? "opacity-0" : "opacity-100"}`}>
@@ -199,7 +202,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
 
         <div className="relative mx-auto mt-12 max-w-[1180px] px-4 sm:px-6">
           {/* Bingkai foto Foto 1: proporsi asli 716 × 232, kapsul + pesawat yang keluar bingkai */}
-          <div className="relative w-full" style={{ aspectRatio: "716 / 232" }}>
+          <div ref={heroRef} className="relative w-full" style={{ aspectRatio: "716 / 232" }}>
             <motion.div
               initial={{ opacity: 0, clipPath: "inset(20% 24% round 999px)" }}
               animate={{ opacity: 1, clipPath: "inset(0% 0% round 999px)" }}
@@ -223,7 +226,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
               <motion.img
                 src={photo("hero-plane.webp")}
                 alt="Pesawat penumpang tampak depan saat terbang"
-                animate={{ y: [0, -7, 0] }}
+                animate={heroInView ? { y: [0, -7, 0] } : { y: 0 }}
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
                 className="w-full h-full object-contain will-change-transform drop-shadow-[0_24px_24px_rgba(20,28,71,0.18)]"
               />

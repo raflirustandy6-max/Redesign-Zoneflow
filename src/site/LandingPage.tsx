@@ -12,7 +12,8 @@ import {
   Check,
   Users,
 } from "lucide-react";
-import { ElzoBubble, ELZO_SHOW_MS, mascotSrc, useElzoVisible } from "./Elzo";
+import { ElzoBubble, ELZO_SHOW_MS, useElzoVisible } from "./Elzo";
+import { ElzoRig } from "./elzo-rig/ElzoRig";
 import { BrandMark } from "./BrandMark";
 import { Brand } from "./Brand";
 import { NavUnderline } from "./NavUnderline";
@@ -246,10 +247,10 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                   transition={{ type: "spring", stiffness: 240, damping: 14, delay: d0 + 1.3 }}
                   className="pointer-events-none absolute z-[2] left-[-6.5%] top-[-4%] w-[21%] origin-bottom"
                 >
-                  <img
-                    src={mascotSrc("elzo-sambut-lambai.svg")}
-                    alt="Elzo, maskot elang ZoneFlow, melambai menyapa pengunjung"
-                    className="block w-full h-auto drop-shadow-[0_12px_14px_rgba(20,28,71,0.22)]"
+                  <ElzoRig
+                    startDelayMs={(d0 + 1.3) * 1000}
+                    title="Elzo, maskot elang ZoneFlow, melambai menyapa pengunjung"
+                    className="block w-full drop-shadow-[0_12px_14px_rgba(20,28,71,0.22)]"
                   />
                 </motion.div>
               )}

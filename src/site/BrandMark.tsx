@@ -5,7 +5,7 @@ import React from "react";
  * Warnanya mengikuti `currentColor`, jadi bisa diwarnai dengan kelas text-*.
  */
 export const BrandMark: React.FC<{ className?: string }> = ({ className = "w-4 h-4" }) => {
-  const icon = `${import.meta.env.BASE_URL}assets/zoneflow-logo-icon.png`;
+  const icon = `${import.meta.env.BASE_URL}assets/zoneflow-logo-icon.webp`;
   return (
     <span
       aria-hidden

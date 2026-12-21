@@ -23,7 +23,7 @@ import { CabinSeatMap } from "./CabinSeatMap";
 import { useRipple, RippleLayer } from "./Ripple";
 import { AisleSimulation } from "./AisleSimulation";
 
-import { AIRCRAFT_LAYOUTS } from "../simulation/engine";
+import { AIRCRAFT_LAYOUTS } from "../simulation/aircraftLayouts";
 
 interface LandingPageProps {
   onLogin: () => void;
@@ -138,7 +138,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
   }, []);
 
   return (
-    <div className="relative isolate bg-white text-ink antialiased">
+    <div className={`relative isolate bg-white text-ink antialiased ${intro ? "zf-paused" : ""}`}>
       <LandingBackdrop />
       {intro && <IntroSplash targetRef={brandRef} onDone={finishIntro} />}
       {/* Navigasi utama */}
@@ -229,11 +229,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
             >
               {/* Gerak melayang ada di pembungkus (lapisan GPU sendiri), bayangan di gambar yang diam:
                   bayangan cukup digambar sekali, tidak dihitung ulang setiap frame. */}
-              <motion.div
-                animate={heroInView ? { y: [0, -7, 0] } : { y: 0 }}
-                transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="w-full h-full will-change-transform"
-              >
+              <div className={`w-full h-full will-change-transform ${heroInView && !intro ? "zf-bob-hero" : ""}`}>
                 <img
                   src={photo("hero-plane.webp")}
                   alt="Pesawat penumpang tampak depan saat terbang"
@@ -241,7 +237,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                   decoding="async"
                   className="w-full h-full object-contain drop-shadow-[0_24px_24px_rgba(20,28,71,0.18)]"
                 />
-              </motion.div>
+              </div>
             </motion.div>
 
             {/* Maskot Elzo berdiri di atas ujung sayap kiri, melambai menyapa lalu menghilang sendiri */}
@@ -304,14 +300,14 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                   <span className="relative mt-0.5 w-9 h-9 shrink-0">
                     <motion.span
                       key={active.id + "-ring"}
-                      initial={{ scale: 0.6, opacity: 0.9 }}
+                      initial={pulseKey === 0 ? false : { scale: 0.6, opacity: 0.9 }}
                       animate={{ scale: 1.9, opacity: 0 }}
                       transition={{ duration: 0.9, delay: i * 0.07, ease }}
                       className="absolute inset-0 rounded-full border-2 border-brand-400"
                     />
                     <motion.span
                       key={active.id + "-icon"}
-                      initial={{ scale: 0.7, rotate: -25, backgroundColor: "rgba(68,88,186,1)", color: "#ffffff" }}
+                      initial={pulseKey === 0 ? false : { scale: 0.7, rotate: -25, backgroundColor: "rgba(68,88,186,1)", color: "#ffffff" }}
                       animate={{ scale: 1, rotate: 0, backgroundColor: "rgba(255,255,255,1)", color: "rgba(20,28,71,0.7)" }}
                       transition={{ type: "spring", stiffness: 380, damping: 16, delay: i * 0.07, backgroundColor: { duration: 0.7, delay: 0.25 + i * 0.07 }, color: { duration: 0.7, delay: 0.25 + i * 0.07 } }}
                       className="absolute inset-0 rounded-full border border-cloud flex items-center justify-center"
@@ -628,7 +624,7 @@ const FleetCard: React.FC<{
         <motion.span
           key={`shine-${pulseKey}`}
           aria-hidden
-          initial={{ x: "-120%" }}
+          initial={pulseKey === 0 ? false : { x: "-120%" }}
           animate={{ x: "220%" }}
           transition={{ duration: 1.1, ease: [0.45, 0, 0.2, 1] }}
           className="pointer-events-none absolute inset-y-0 -left-1/4 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"

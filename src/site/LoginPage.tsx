@@ -35,11 +35,7 @@ const ElzoRider: React.FC<{ className: string; delay: number; angry: boolean; sh
       animate={angry ? { x: [0, -7, 7, -5, 5, -2, 0] } : { x: 0 }}
       transition={{ duration: 0.5, ease: "easeInOut" }}
     >
-      <motion.div
-        animate={angry ? { y: [0, -2, 0], rotate: [0, 1.5, 0] } : { y: [0, -4, 0], rotate: [0, -2, 0] }}
-        transition={{ duration: angry ? 0.7 : 1.6, repeat: Infinity, ease: "easeInOut" }}
-        className="relative origin-bottom will-change-transform"
-      >
+      <div className={`relative origin-bottom will-change-transform ${angry ? "zf-bob-rider-angry" : "zf-bob-rider"}`}>
         {/* Elzo bergerak di lapisan GPU sendiri sehingga foto pesawat besar di belakangnya
             tidak perlu digambar ulang setiap frame; bayangan ada di bagian yang diam. */}
         <div className="relative drop-shadow-[0_8px_8px_rgba(20,28,71,0.25)]">
@@ -59,7 +55,7 @@ const ElzoRider: React.FC<{ className: string; delay: number; angry: boolean; sh
           className="absolute inset-0 w-full h-auto"
         />
         </div>
-      </motion.div>
+      </div>
     </motion.div>
     <AnimatePresence>
       {angry && (
@@ -146,18 +142,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
             transition={{ duration: 1.8, delay: 0.35, ease }}
             className="absolute inset-0 z-[5] pointer-events-none"
           >
-            <motion.div
-              animate={{ y: [0, -12, 0], rotate: [0, -0.8, 0] }}
-              transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
-              className="relative w-full h-full will-change-transform"
-            >
+            <div className="zf-bob-plane-lg relative w-full h-full will-change-transform">
               <img
                 src={photo("login-plane.webp")}
                 alt="Pesawat penumpang terbang di atas awan pada siang hari"
                 className="w-full h-full drop-shadow-[0_30px_28px_rgba(20,28,71,0.28)]"
               />
               <ElzoRider className="left-[20.7%] top-[26.9%] w-[24%]" delay={1.6} angry={angry} shakeKey={angryTries} bubbleClassName="left-[86%] top-[4%] px-4 py-3 text-sm" />
-            </motion.div>
+            </div>
           </motion.div>
         </div>
 
@@ -178,18 +170,14 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
             transition={{ duration: 1.6, delay: 0.3, ease }}
             className="absolute right-[-7%] sm:right-[-3%] top-[30%] sm:top-[24%] w-[100%] sm:w-[92%] pointer-events-none"
           >
-            <motion.div
-              animate={{ y: [0, -8, 0], rotate: [0, -0.8, 0] }}
-              transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
-              className="relative will-change-transform"
-            >
+            <div className="zf-bob-plane-sm relative will-change-transform">
               <img
                 src={photo("login-plane-mobile.webp")}
                 alt="Pesawat penumpang terbang di atas awan pada siang hari"
                 className="block w-full h-auto drop-shadow-[0_22px_20px_rgba(20,28,71,0.3)]"
               />
               <ElzoRider className="left-[16.3%] top-[-15.2%] w-[18%]" delay={1.5} angry={angry} shakeKey={angryTries} bubbleClassName="left-[88%] top-[2%] px-3 py-2 text-[11px] sm:text-xs" />
-            </motion.div>
+            </div>
           </motion.div>
           {/* Tepi gelombang seperti Foto 3, di bawah panel */}
           <svg viewBox="0 0 400 48" preserveAspectRatio="none" className="absolute -bottom-px left-0 w-full h-12 text-[#E2E9F1]" aria-hidden>

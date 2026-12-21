@@ -119,26 +119,30 @@ export const ElzoRig: React.FC<{ startDelayMs?: number; className?: string; titl
       frame(mode === "sapa" ? 2.6 : 0.9);
       return;
     }
-    // Hemat: digambar maksimal 30 fps, dan berhenti saat Elzo tidak terlihat di layar atau tab disembunyikan.
+    // Hemat: digambar maksimal 30 fps (24 fps di HP), dan berhenti saat Elzo tidak terlihat di layar atau tab disembunyikan.
     let raf = 0, last = -1, onScreen = true;
+    // Di HP/tablet (layar sentuh) cukup 24 fps: gerakan tetap halus, beban prosesor berkurang ±20%.
+    const frameMs = window.matchMedia?.("(pointer: coarse)").matches ? 41 : 33;
     const t0 = performance.now() + startDelayMs;
     const tick = (now: number) => {
       raf = 0;
       if (!onScreen || document.hidden) return;
-      if (now - last >= 33) {
+      if (now - last >= frameMs) {
         last = now;
         frame(Math.max(0, (now - t0) / 1000));
       }
       raf = requestAnimationFrame(tick);
     };
-    const start = () => { if (!raf) raf = requestAnimationFrame(tick); };
-    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) start(); });
+    let started = false;
+    const start = () => { started = true; if (!raf) raf = requestAnimationFrame(tick); };
+    const io = new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen && started) start(); });
     io.observe(el);
-    const onVis = () => { if (!document.hidden) start(); };
+    const onVis = () => { if (!document.hidden && started) start(); };
     document.addEventListener("visibilitychange", onVis);
     frame(0);
-    start();
-    return () => { cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener("visibilitychange", onVis); };
+    // Selama masih menunggu giliran tampil, pose tidak berubah: loop baru dimulai setelah jedanya habis.
+    const wait = window.setTimeout(start, Math.max(0, startDelayMs));
+    return () => { window.clearTimeout(wait); cancelAnimationFrame(raf); io.disconnect(); document.removeEventListener("visibilitychange", onVis); };
   }, [p, reduce, startDelayMs, title, mode]);
   return <div ref={host} className={className} />;
 };

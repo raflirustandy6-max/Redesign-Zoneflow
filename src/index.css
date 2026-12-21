@@ -233,6 +233,44 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .zf-glow-a, .zf-glow-b, .zf-route { animation: none; }
 }
+/* Selama intro logo menutupi layar, animasi latar di belakangnya ditahan dulu
+   agar HP bisa fokus menggambar intro dengan mulus. */
+.zf-paused .zf-glow, .zf-paused .zf-route, .zf-paused .zf-metal-dark,
+.zf-paused .zf-icon-shine, .zf-paused .zf-nav-line::before { animation-play-state: paused; }
+/* Intro: huruf & ikon muncul dengan animasi CSS (opacity + transform dikerjakan GPU),
+   bukan dihitung JavaScript setiap frame. */
+@keyframes zf-letter-in {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: none; }
+}
+.zf-letter-in { opacity: 0; animation: zf-letter-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@keyframes zf-icon-in {
+  from { opacity: 0; transform: scale(0.72); filter: blur(14px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+.zf-icon-in { animation: zf-icon-in 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
+@keyframes zf-sweep { from { background-position: -150% 0; } to { background-position: 250% 0; } }
+.zf-sweep { background-position: -150% 0; animation: zf-sweep 1.1s ease-in-out 0.55s both; }
+@media (prefers-reduced-motion: reduce) {
+  .zf-letter-in, .zf-icon-in, .zf-sweep { animation: none; opacity: 1; }
+}
+/* Gerak melayang yang berulang terus (pesawat, Elzo): animasi CSS transform yang
+   dijalankan GPU, sehingga tidak membebani JavaScript di setiap frame. */
+@keyframes zf-bob-7 { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -7px, 0); } }
+@keyframes zf-bob-8 { 0%, 100% { transform: translate3d(0, 0, 0); } 50% { transform: translate3d(0, -8px, 0); } }
+@keyframes zf-bob-plane-lg { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -12px, 0) rotate(-0.8deg); } }
+@keyframes zf-bob-plane-sm { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -8px, 0) rotate(-0.8deg); } }
+@keyframes zf-bob-rider { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -4px, 0) rotate(-2deg); } }
+@keyframes zf-bob-rider-angry { 0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); } 50% { transform: translate3d(0, -2px, 0) rotate(1.5deg); } }
+.zf-bob-hero { animation: zf-bob-7 6s ease-in-out infinite; }
+.zf-bob-page { animation: zf-bob-8 7s ease-in-out infinite; }
+.zf-bob-plane-lg { animation: zf-bob-plane-lg 7s ease-in-out infinite; }
+.zf-bob-plane-sm { animation: zf-bob-plane-sm 6.5s ease-in-out infinite; }
+.zf-bob-rider { animation: zf-bob-rider 1.6s ease-in-out infinite; }
+.zf-bob-rider-angry { animation: zf-bob-rider-angry 0.7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .zf-bob-hero, .zf-bob-page, .zf-bob-plane-lg, .zf-bob-plane-sm, .zf-bob-rider, .zf-bob-rider-angry { animation: none; }
+}
 /* Animasi dekoratif berhenti sementara saat tidak terlihat di layar */
 .zf-offscreen, .zf-offscreen * { animation-play-state: paused !important; }
 /* Garis warna menu navbar saat di-hover */

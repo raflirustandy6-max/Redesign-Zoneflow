@@ -36,7 +36,7 @@ export const Brand: React.FC<BrandProps> = ({
         transition: { duration: 1, ease, delay: delay + 0.45 },
       }
     : {};
-  const icon = `${import.meta.env.BASE_URL}assets/zoneflow-logo-icon.png`;
+  const icon = `${import.meta.env.BASE_URL}assets/zoneflow-logo-icon.webp`;
   const text = tone === "dark" ? "zf-metal-dark" : "zf-metal-light";
   const sub = tone === "dark" ? "text-muted" : "text-white/70";
   return (

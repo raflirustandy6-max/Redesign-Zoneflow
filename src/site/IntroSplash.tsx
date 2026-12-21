@@ -20,7 +20,7 @@ export const INTRO_DURATION = 3.1;
  * sementara latar gelap memudar memperlihatkan halaman.
  */
 export const IntroSplash: React.FC<IntroSplashProps> = ({ targetRef, onDone }) => {
-  const icon = `${import.meta.env.BASE_URL}assets/zoneflow-logo-icon.png`;
+  const icon = `${import.meta.env.BASE_URL}assets/zoneflow-logo-icon.webp`;
   const groupRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLSpanElement>(null);
   const [shift, setShift] = useState(0);
@@ -112,19 +112,14 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ targetRef, onDone }) =
             className="relative shrink-0"
             style={{ height: ICON_H, width: ICON_H * (496 / 386) }}
           >
-            <motion.img
+            <img
               src={icon}
               alt=""
-              initial={{ opacity: 0, scale: 0.72, filter: "blur(14px)" }}
-              animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-              transition={{ duration: 0.9, delay: 0.15, ease }}
-              className="absolute inset-0 w-full h-full object-contain"
+              decoding="async"
+              className="zf-icon-in absolute inset-0 w-full h-full object-contain"
             />
-            <motion.div
-              initial={{ backgroundPosition: "-150% 0" }}
-              animate={{ backgroundPosition: "250% 0" }}
-              transition={{ duration: 1.1, delay: 0.55, ease: "easeInOut" }}
-              className="absolute inset-0"
+            <div
+              className="zf-sweep absolute inset-0"
               style={{
                 backgroundImage:
                   "linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.85) 50%, transparent 65%)",
@@ -144,12 +139,10 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ targetRef, onDone }) =
           {/* Tulisan ZoneFlow, huruf demi huruf: perak di latar gelap, lalu gelap saat mendarat di navbar */}
           <span ref={wordRef} className="relative flex zf-wordmark text-[61px] leading-none">
             {WORD.split("").map((ch, i) => (
-              <motion.span
+              <span
                 key={i}
-                initial={{ opacity: 0, y: 10, filter: "blur(10px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ duration: 0.55, delay: 1.05 + i * 0.055, ease }}
-                className="relative inline-block"
+                className="zf-letter-in relative inline-block"
+                style={{ animationDelay: `${(1.05 + i * 0.055).toFixed(3)}s` }}
               >
                 <span className="zf-metal-light transition-opacity duration-700" style={{ opacity: textDark ? 0 : 1 }}>
                   {ch}
@@ -161,7 +154,7 @@ export const IntroSplash: React.FC<IntroSplashProps> = ({ targetRef, onDone }) =
                 >
                   {ch}
                 </span>
-              </motion.span>
+              </span>
             ))}
           </span>
         </motion.div>

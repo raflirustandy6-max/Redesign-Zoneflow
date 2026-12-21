@@ -271,6 +271,23 @@ html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) {
   .zf-bob-hero, .zf-bob-page, .zf-bob-plane-lg, .zf-bob-plane-sm, .zf-bob-rider, .zf-bob-rider-angry { animation: none; }
 }
+/* Garis progres transisi login */
+@keyframes zf-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.zf-progress { transform-origin: left; transform: scaleX(0); animation: zf-progress 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.7s both; }
+/* Cahaya yang menyapu denah kursi saat pesawat dipilih: satu lapisan yang digeser GPU,
+   pengganti 180 kursi yang masing-masing diwarnai ulang. */
+@keyframes zf-seat-sweep { from { transform: translate3d(-100%, 0, 0); } to { transform: translate3d(230%, 0, 0); } }
+.zf-seat-sweep {
+  position: absolute; inset: 0 auto 0 0; width: 45%; pointer-events: none;
+  background: linear-gradient(90deg, rgba(156,196,234,0) 0%, rgba(156,196,234,0.5) 30%, rgba(220,232,250,0.85) 50%, rgba(156,196,234,0.5) 70%, rgba(156,196,234,0) 100%);
+  mix-blend-mode: screen;
+  animation: zf-seat-sweep 1.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .zf-progress { animation: none; transform: none; }
+  .zf-seat-sweep { display: none; }
+}
 /* Animasi dekoratif berhenti sementara saat tidak terlihat di layar */
 .zf-offscreen, .zf-offscreen * { animation-play-state: paused !important; }
 /* Garis warna menu navbar saat di-hover */

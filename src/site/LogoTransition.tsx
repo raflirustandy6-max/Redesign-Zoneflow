@@ -1,7 +1,6 @@
 import React, { useEffect } from "react";
 import { motion } from "motion/react";
 
-const ease = [0.22, 1, 0.36, 1] as const;
 
 /**
  * Transisi logo setelah login berhasil: ikon berkilau + tulisan ZoneFlow perak
@@ -64,22 +63,15 @@ export const LogoTransition: React.FC<{ name: string; onDone: () => void }> = ({
           ))}
         </span>
       </div>
-      <motion.p
-        initial={{ opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6, delay: 0.9, ease }}
-        className="mt-8 text-sm text-white/70"
+      {/* Teks & garis progres juga animasi CSS: tetap mulus walau panel teknisi sedang disiapkan di belakang. */}
+      <p
+        className="zf-letter-in mt-8 text-sm text-white/70"
+        style={{ animationDelay: "0.9s", animationDuration: "0.6s" }}
       >
         Selamat datang, {name}. Menyiapkan panel teknisi…
-      </motion.p>
+      </p>
       <div className="mt-4 h-[3px] w-56 rounded-full bg-white/10 overflow-hidden">
-        <motion.div
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 1.5, delay: 0.7, ease: [0.65, 0, 0.35, 1] }}
-          style={{ transformOrigin: "left" }}
-          className="h-full bg-gradient-to-r from-sky to-white"
-        />
+        <div className="zf-progress h-full bg-gradient-to-r from-sky to-white" />
       </div>
     </motion.div>
   );

@@ -38,15 +38,13 @@ interface AircraftLayoutViewProps {
  * Menampilkan seluruh baris (termasuk 30 baris pada baseline 180 kursi) secara proporsional
  * tanpa scrollbar internal dan dengan tinggi yang seragam di seluruh kartu katalog.
  */
-const MiniCabinSchematic: React.FC<{
+// React.memo: denah kartu yang tidak berubah tidak digambar ulang saat pesawat lain dipilih.
+const MiniCabinSchematic = React.memo<{
   layout: AircraftLayoutConfig;
   isSelected: boolean;
   pulseKey?: number;
-}> = ({ layout, isSelected, pulseKey = 0 }) => {
+}>(({ layout, isSelected, pulseKey = 0 }) => {
   const allRows = Array.from({ length: layout.nRows }, (_, i) => i + 1);
-  // Saat kartu dipilih, kursi menyala bergelombang dari depan ke ekor.
-  const wave = (r: number): React.CSSProperties | undefined =>
-    isSelected ? { animation: `zf-seat-wave 0.9s ease-out ${r * 22}ms both` } : undefined;
 
   return (
     <div
@@ -82,14 +80,16 @@ const MiniCabinSchematic: React.FC<{
 
         {/* Seluruh Baris Kursi (1..nRows) & Lorong Tengah Proporsional */}
         <div
-          className="grid gap-[1px] flex-1 min-w-0 items-center h-full py-0.5"
+          className="relative grid gap-[1px] flex-1 min-w-0 items-center h-full py-0.5 overflow-hidden"
           style={{
             gridTemplateColumns: `repeat(${layout.nRows}, minmax(0, 1fr))`,
           }}
         >
+          {/* Saat kartu dipilih, cahaya menyapu kursi dari depan ke ekor. */}
+          {isSelected && pulseKey > 0 && <span key={pulseKey} aria-hidden className="zf-seat-sweep z-[1]" />}
           {allRows.map((r) => (
             <div
-              key={`${r}-${isSelected ? pulseKey : "idle"}`}
+              key={r}
               className="flex flex-col items-stretch justify-center gap-[1px] min-w-0"
             >
               {/* Kursi Sisi Kiri */}
@@ -99,7 +99,6 @@ const MiniCabinSchematic: React.FC<{
                     key={s}
                     className="h-[10px] rounded-[1.5px] bg-sky-900/85 border border-sky-500/40 text-[5.5px] font-mono text-sky-200 flex items-center justify-center leading-none select-none"
                     title={`Baris ${r} Kursi ${s}`}
-                    style={wave(r)}
                   >
                     {s}
                   </div>
@@ -118,7 +117,6 @@ const MiniCabinSchematic: React.FC<{
                     key={s}
                     className="h-[10px] rounded-[1.5px] bg-sky-900/85 border border-sky-500/40 text-[5.5px] font-mono text-sky-200 flex items-center justify-center leading-none select-none"
                     title={`Baris ${r} Kursi ${s}`}
-                    style={wave(r)}
                   >
                     {s}
                   </div>
@@ -140,7 +138,7 @@ const MiniCabinSchematic: React.FC<{
       </div>
     </div>
   );
-};
+});
 
 export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
   selectedLayout,
@@ -351,7 +349,7 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
 
                 {/* Baris 4: Mini Skema Denah Kabin Utuh (Sejajar & Tanpa Scrollbar Internal) */}
                 <div className="mt-auto pt-1 shrink-0">
-                  <MiniCabinSchematic layout={layout} isSelected={isSelected} pulseKey={pulseKey} />
+                  <MiniCabinSchematic layout={layout} isSelected={isSelected} pulseKey={isSelected ? pulseKey : 0} />
                 </div>
               </>
               )}
@@ -365,8 +363,8 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
         {/* Bagian Atas: Denah Kabin dari Atas (Lebar Penuh) */}
         <motion.div
           key={selectedLayout.id}
-          initial={pulseKey > 0 ? { opacity: 0.35, y: 18, scale: 0.985 } : false}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
+          initial={pulseKey > 0 ? { opacity: 0.35, y: 18 } : false}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ type: "spring", stiffness: 220, damping: 24 }}
           className="bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-lg text-slate-200 flex flex-col gap-4"
         >
@@ -734,6 +732,8 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
 /**
  * Kartu katalog pesawat dengan umpan balik klik: tekan mengecil, gelombang cahaya
  * dari titik klik, kilau yang menyapu kartu, dan kartu terpilih digeser ke tampilan.
+ * content-visibility: kartu yang berada di luar layar (geser ke samping) tidak dihitung
+ * tata letaknya sampai mendekati layar, sehingga halaman lebih cepat siap.
  */
 const CatalogCard: React.FC<{
   layout: AircraftLayoutConfig;
@@ -770,7 +770,7 @@ const CatalogCard: React.FC<{
       whileTap={{ scale: 0.97 }}
       animate={isSelected && pulseKey > 0 ? { scale: [0.97, 1.015, 1] } : { scale: 1 }}
       transition={{ type: "spring", stiffness: 340, damping: 22 }}
-      className={`group relative overflow-hidden w-[390px] sm:w-[450px] lg:w-[480px] shrink-0 snap-start text-left rounded-3xl p-5 border-2 transition-[border-color,box-shadow,background-color] duration-300 flex flex-col gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4458BA] ${
+      className={`group relative overflow-hidden w-[390px] sm:w-[450px] lg:w-[480px] shrink-0 snap-start [content-visibility:auto] [contain-intrinsic-size:auto_352px] text-left rounded-3xl p-5 border-2 transition-[border-color,box-shadow,background-color] duration-300 flex flex-col gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4458BA] ${
         isSelected
           ? "bg-white border-[#4458BA] shadow-[0_22px_40px_-22px_rgba(68,88,186,0.75)] ring-4 ring-[#9CC4EA]/35"
           : "bg-white/95 border-slate-200/90 hover:border-[#6577CB] hover:shadow-[0_18px_34px_-26px_rgba(20,28,71,0.5)]"

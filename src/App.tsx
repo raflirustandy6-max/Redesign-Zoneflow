@@ -75,6 +75,14 @@ export default function App() {
   const isSubmittingRef = useRef<boolean>(false);
   const viewRef = useRef<HTMLDivElement>(null);
   const [welcome, setWelcome] = useState<string | null>(null);
+  // Setelah login, layar transisi logo tampil dulu dengan mulus; panel teknisi (berat)
+  // baru disiapkan di belakangnya setelah animasinya berjalan, bukan bersamaan.
+  const [panelReady, setPanelReady] = useState(true);
+  useEffect(() => {
+    if (panelReady) return;
+    const t = window.setTimeout(() => setPanelReady(true), 950);
+    return () => window.clearTimeout(t);
+  }, [panelReady]);
   const [mountedTab, setMountedTab] = useState<string>("");
 
   // 4. Hasil Evaluasi & Optimasi AZBO V2 dari Mesin Python
@@ -147,6 +155,7 @@ export default function App() {
   const handleEnterDemo = (session: DemoSessionInfo) => {
     setDemoSession(session);
     setWelcome(session.operatorName);
+    setPanelReady(false);
     navigate("app");
     try {
       window.sessionStorage.setItem(
@@ -261,6 +270,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-white text-slate-800 flex flex-col font-sans selection:bg-[#9CC4EA] selection:text-slate-900">
+      {panelReady && (<>
       {/* Navigasi Kapsul Horizontal di Bagian Atas */}
       <Sidebar
         activeTab={activeTab}
@@ -390,13 +400,14 @@ export default function App() {
         </AnimatePresence>
         </Suspense>
       </main>
+      </>)}
 
       <AnimatePresence>
         {welcome && <LogoTransition name={welcome} onDone={() => setWelcome(null)} />}
       </AnimatePresence>
 
       {/* Modal Integritas Sumber Data & Batasan Ilmiah */}
-      <ElzoHelperButton onClick={() => setIsInfoModalOpen(true)} />
+      {panelReady && <ElzoHelperButton onClick={() => setIsInfoModalOpen(true)} />}
 
       {isInfoModalOpen && (
         <Suspense fallback={null}>

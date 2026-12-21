@@ -91,12 +91,14 @@ export const ElzoStatus: React.FC<{
         transition={{ type: "spring", stiffness: 260, damping: 14 }}
         className={`shrink-0 ${imgClassName}`}
       >
-        <motion.img
-          src={mascotSrc(POSE_FILE[pose])}
-          alt={POSE_ALT[pose]}
-          {...(reduce ? {} : loop)}
-          className="block w-full h-auto origin-bottom drop-shadow-[0_10px_12px_rgba(20,28,71,0.22)]"
-        />
+        {/* Gerak di lapisan GPU sendiri, bayangan di gambar yang diam (tidak digambar ulang tiap frame). */}
+        <motion.div {...(reduce ? {} : loop)} className="origin-bottom will-change-transform">
+          <img
+            src={mascotSrc(POSE_FILE[pose])}
+            alt={POSE_ALT[pose]}
+            className="block w-full h-auto drop-shadow-[0_10px_12px_rgba(20,28,71,0.22)]"
+          />
+        </motion.div>
       </motion.div>
       <ElzoBubble tone={bubbleTone} className="max-w-[230px]">
         {message}
@@ -138,7 +140,7 @@ export const ElzoHelperButton: React.FC<{ onClick: () => void }> = ({ onClick })
           alt=""
           animate={reduce ? undefined : { y: [0, -3, 0] }}
           transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-          className="block w-full h-full"
+          className="block w-full h-full will-change-transform"
         />
       </span>
     </motion.button>

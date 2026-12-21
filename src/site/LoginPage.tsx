@@ -38,8 +38,11 @@ const ElzoRider: React.FC<{ className: string; delay: number; angry: boolean; sh
       <motion.div
         animate={angry ? { y: [0, -2, 0], rotate: [0, 1.5, 0] } : { y: [0, -4, 0], rotate: [0, -2, 0] }}
         transition={{ duration: angry ? 0.7 : 1.6, repeat: Infinity, ease: "easeInOut" }}
-        className="relative origin-bottom drop-shadow-[0_8px_8px_rgba(20,28,71,0.25)]"
+        className="relative origin-bottom will-change-transform"
       >
+        {/* Elzo bergerak di lapisan GPU sendiri sehingga foto pesawat besar di belakangnya
+            tidak perlu digambar ulang setiap frame; bayangan ada di bagian yang diam. */}
+        <div className="relative drop-shadow-[0_8px_8px_rgba(20,28,71,0.25)]">
         <motion.img
           src={mascotSrc("elzo-naik-pesawat.svg")}
           alt={angry ? "" : "Elzo, maskot elang ZoneFlow, duduk menunggangi pesawat sambil melambaikan sayap"}
@@ -55,6 +58,7 @@ const ElzoRider: React.FC<{ className: string; delay: number; angry: boolean; sh
           transition={{ duration: 0.2 }}
           className="absolute inset-0 w-full h-auto"
         />
+        </div>
       </motion.div>
     </motion.div>
     <AnimatePresence>

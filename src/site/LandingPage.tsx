@@ -226,13 +226,21 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
               transition={{ duration: 1.5, delay: d0 + 0.45, ease }}
               className="pointer-events-none absolute inset-0"
             >
-              <motion.img
-                src={photo("hero-plane.webp")}
-                alt="Pesawat penumpang tampak depan saat terbang"
+              {/* Gerak melayang ada di pembungkus (lapisan GPU sendiri), bayangan di gambar yang diam:
+                  bayangan cukup digambar sekali, tidak dihitung ulang setiap frame. */}
+              <motion.div
                 animate={heroInView ? { y: [0, -7, 0] } : { y: 0 }}
                 transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
-                className="w-full h-full object-contain will-change-transform drop-shadow-[0_24px_24px_rgba(20,28,71,0.18)]"
-              />
+                className="w-full h-full will-change-transform"
+              >
+                <img
+                  src={photo("hero-plane.webp")}
+                  alt="Pesawat penumpang tampak depan saat terbang"
+                  fetchPriority="high"
+                  decoding="async"
+                  className="w-full h-full object-contain drop-shadow-[0_24px_24px_rgba(20,28,71,0.18)]"
+                />
+              </motion.div>
             </motion.div>
 
             {/* Maskot Elzo berdiri di atas ujung sayap kiri, melambai menyapa lalu menghilang sendiri */}
@@ -244,7 +252,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onLogin }) => {
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: 30, scale: 0.7, transition: { duration: 0.45, ease: [0.4, 0, 0.2, 1] } }}
                   transition={{ type: "spring", stiffness: 240, damping: 14, delay: d0 + 1.3 }}
-                  className="pointer-events-none absolute z-[2] left-[-6.5%] top-[-4%] w-[21%] origin-bottom"
+                  className="pointer-events-none absolute z-[2] left-[-6.5%] top-[-4%] w-[21%] origin-bottom will-change-transform"
                 >
                   <img
                     src={mascotSrc("elzo-sambut-lambai.svg")}

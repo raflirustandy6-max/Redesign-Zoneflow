@@ -217,6 +217,9 @@ html { scroll-behavior: smooth; }
 .zf-glow-b { background: radial-gradient(circle, rgba(127,178,229,0.95) 0%, rgba(127,178,229,0.55) 28%, rgba(127,178,229,0.18) 52%, rgba(127,178,229,0) 70%); animation: zf-drift-b 26s ease-in-out infinite alternate; }
 @keyframes zf-drift-a { from { transform: translate3d(0,0,0); } to { transform: translate3d(60px,40px,0); } }
 @keyframes zf-drift-b { from { transform: translate3d(0,0,0); } to { transform: translate3d(-70px,30px,0); } }
+/* Tiap SVG jalur terbang di lapisan sendiri: gerak garis putus-putus tidak memaksa
+   seluruh halaman (teks, foto, kartu) digambar ulang. */
+.zf-route-layer { will-change: transform; contain: strict; }
 .zf-route {
   stroke: #6577CB;
   stroke-opacity: 0.75;
@@ -281,20 +284,22 @@ html { scroll-behavior: smooth; }
   [style*="zf-seat-wave"] { animation: none !important; }
 }
 
-/* Titik-titik "mengetik" untuk pesan Elzo saat simulasi berjalan */
-.zf-dots::after {
+/* Titik-titik "mengetik" untuk pesan Elzo saat simulasi berjalan.
+   (Dulu bernama .zf-dots, sama dengan pola titik latar landing, sehingga latar
+   selebar halaman ikut dihitung ulang tata letaknya setiap 0,24 detik.) */
+.zf-typing::after {
   content: "";
   display: inline-block;
   width: 1.2em;
   text-align: left;
-  animation: zf-dots 1.2s steps(1) infinite;
+  animation: zf-typing 1.2s steps(1) infinite;
 }
-@keyframes zf-dots {
+@keyframes zf-typing {
   0%, 20% { content: ""; }
   40% { content: "."; }
   60% { content: ".."; }
   80%, 100% { content: "..."; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .zf-dots::after { animation: none; content: "..."; }
+  .zf-typing::after { animation: none; content: "..."; }
 }

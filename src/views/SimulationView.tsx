@@ -517,7 +517,7 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
         <ElzoStatus
           pose="terbang"
             autoHide={false}
-          message={<>Sedang menguji 12 metode boarding<span className="zf-dots" /></>}
+          message={<>Sedang menguji 12 metode boarding<span className="zf-typing" /></>}
         />
       )}
     </div>

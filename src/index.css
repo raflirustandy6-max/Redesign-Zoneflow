@@ -188,13 +188,9 @@ html { scroll-behavior: smooth; }
   opacity: 1;
   transform: none;
 }
-/* Latar belakang landing */
-.zf-dots {
-  background-image: radial-gradient(rgba(68, 88, 186, 0.36) 1.5px, transparent 1.6px);
-  background-size: 24px 24px;
-  -webkit-mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.6) 18%, rgba(0,0,0,.8) 45%, rgba(0,0,0,.55) 75%, #000 100%);
-  mask-image: linear-gradient(180deg, #000 0, rgba(0,0,0,.6) 18%, rgba(0,0,0,.8) 45%, rgba(0,0,0,.55) 75%, #000 100%);
-}
+/* Latar belakang landing: garis-garis peta cuaca (gambar diam yang diulang, digambar sekali) */
+.zf-lines { background-repeat: repeat; background-position: center top; background-size: 1440px auto; }
+@media (max-width: 640px) { .zf-lines { background-size: 900px auto; } }
 .zf-glow {
   /* Cahaya lembut tanpa filter blur: gradien radial yang sudah halus,
      digeser dengan transform saja sehingga dikerjakan GPU tanpa render ulang. */
@@ -216,10 +212,13 @@ html { scroll-behavior: smooth; }
   stroke-width: 2.4;
   stroke-dasharray: 3 10;
   stroke-linecap: round;
-  animation: zf-route-flow 14s steps(210) infinite;
+  animation: zf-route-flow 14s steps(105) infinite;
 }
-.zf-route-slow { stroke: #7FB2E5; stroke-opacity: 0.85; animation-duration: 22s; animation-timing-function: steps(330); }
+.zf-route-slow { stroke: #7FB2E5; stroke-opacity: 0.85; animation-duration: 22s; animation-timing-function: steps(165); }
 @keyframes zf-route-flow { to { stroke-dashoffset: -240; } }
+/* Pesawat kecil yang terbang mengikuti rute: animasi transform di lapisan GPU sendiri
+   (posisi di sepanjang rute dihitung sekali di FlightRoutes.tsx). */
+.zf-plane { will-change: transform; fill: #4458BA; fill-opacity: 0.8; }
 @media (prefers-reduced-motion: reduce) {
   .zf-glow-a, .zf-glow-b, .zf-route { animation: none; }
 }

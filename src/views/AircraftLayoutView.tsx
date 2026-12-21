@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 import { useRipple, RippleLayer } from "../site/Ripple";
 import {
   CheckCircle2,
@@ -170,6 +169,17 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
 
   const zoneBounds = equalZoneBoundaries(selectedLayout.nRows, K_ZONES);
 
+  // Efek muncul singkat panel denah saat pesawat diganti: Web Animations untuk opacity+transform
+  // (dikerjakan GPU), tanpa JavaScript di setiap frame.
+  const denahRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (pulseKey === 0 || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    denahRef.current?.animate?.(
+      [{ opacity: 0.35, transform: "translate3d(0, 18px, 0)" }, { opacity: 1, transform: "none" }],
+      { duration: 450, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+  }, [selectedLayout.id, pulseKey]);
+
   const handleScrollCarousel = (direction: "left" | "right") => {
     if (!carouselRef.current) return;
     const scrollAmount = 480;
@@ -215,18 +225,12 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
                 Layout Terpilih:
               </span>
               <span className="relative inline-flex overflow-hidden">
-                <AnimatePresence mode="wait" initial={false}>
-                  <motion.strong
-                    key={selectedLayout.id}
-                    initial={{ y: "110%", opacity: 0 }}
-                    animate={{ y: 0, opacity: 1 }}
-                    exit={{ y: "-110%", opacity: 0 }}
-                    transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
-                    className="font-semibold text-[#4458BA] inline-block"
-                  >
-                    {selectedLayout.name}
-                  </motion.strong>
-                </AnimatePresence>
+                <strong
+                  key={selectedLayout.id}
+                  className={`font-semibold text-[#4458BA] inline-block ${pulseKey > 0 ? "zf-slide-up-in" : ""}`}
+                >
+                  {selectedLayout.name}
+                </strong>
               </span>
             </div>
 
@@ -282,14 +286,9 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
                     )}
                   </div>
 
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
+                  <div
                       key={isSelected ? "aktif" : "pilih"}
-                      initial={{ opacity: 0, scale: 0.6, y: -4 }}
-                      animate={{ opacity: 1, scale: 1, y: 0 }}
-                      exit={{ opacity: 0, scale: 0.6 }}
-                      transition={{ type: "spring", stiffness: 480, damping: 22 }}
-                      className={`px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shrink-0 ${
+                      className={`${pulseKey > 0 ? "zf-pop-in " : ""}px-2.5 py-1 rounded-full text-xs font-semibold flex items-center gap-1 shrink-0 ${
                         isSelected
                           ? "bg-[#4458BA] text-white shadow-[0_6px_14px_-6px_rgba(68,88,186,0.9)]"
                           : "bg-slate-100 text-slate-600 group-hover:bg-[#EEF1FB] group-hover:text-[#4458BA] transition-colors"
@@ -297,8 +296,7 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
                     >
                       {isSelected && <CheckCircle2 className="w-3.5 h-3.5" />}
                       <span>{isSelected ? "Aktif" : "Pilih"}</span>
-                    </motion.div>
-                  </AnimatePresence>
+                    </div>
                 </div>
 
                 {/* Baris 2: Nama Pesawat & Varian (Tinggi Tetap agar Denah Sejajar) */}
@@ -361,11 +359,10 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
       {/* 2. Susunan Vertikal: Denah Kabin dari Atas di Atas, Form Input Skenario di Bawah */}
       <div className="flex flex-col gap-6">
         {/* Bagian Atas: Denah Kabin dari Atas (Lebar Penuh) */}
-        <motion.div
-          key={selectedLayout.id}
-          initial={pulseKey > 0 ? { opacity: 0.35, y: 18 } : false}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ type: "spring", stiffness: 220, damping: 24 }}
+        {/* Panel denah tidak dibuat ulang saat pesawat diganti (dulu ±1.000 elemen dihapus & dibuat lagi);
+            React cukup memperbarui kursi yang berubah, lalu panel diberi efek muncul singkat. */}
+        <div
+          ref={denahRef}
           className="bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-lg text-slate-200 flex flex-col gap-4"
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-800">
@@ -546,7 +543,7 @@ export const AircraftLayoutView: React.FC<AircraftLayoutViewProps> = ({
               </div>
             </div>
           </div>
-        </motion.div>
+        </div>
 
         {/* Bagian Bawah: Kondisi Penumpang (100% Terisi) & Persentase Penumpang Membawa Bagasi */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-xs flex flex-col gap-6">
@@ -748,11 +745,18 @@ const CatalogCard: React.FC<{
   useEffect(() => {
     if (isSelected && pulseKey > 0) {
       ref.current?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      // Kartu memantul kecil saat dipilih (transform, dikerjakan GPU).
+      if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        ref.current?.animate?.(
+          [{ transform: "scale(0.97)" }, { transform: "scale(1.015)", offset: 0.55 }, { transform: "scale(1)" }],
+          { duration: 420, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+        );
+      }
     }
   }, [isSelected, pulseKey]);
 
   return (
-    <motion.div
+    <div
       ref={ref}
       role="button"
       tabIndex={0}
@@ -766,11 +770,7 @@ const CatalogCard: React.FC<{
           onSelect();
         }
       }}
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.97 }}
-      animate={isSelected && pulseKey > 0 ? { scale: [0.97, 1.015, 1] } : { scale: 1 }}
-      transition={{ type: "spring", stiffness: 340, damping: 22 }}
-      className={`group relative overflow-hidden w-[390px] sm:w-[450px] lg:w-[480px] shrink-0 snap-start [content-visibility:auto] [contain-intrinsic-size:auto_352px] text-left rounded-3xl p-5 border-2 transition-[border-color,box-shadow,background-color] duration-300 flex flex-col gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4458BA] ${
+      className={`group relative transition-[translate,scale] duration-300 ease-out hover:-translate-y-1 active:scale-[0.97] overflow-hidden w-[390px] sm:w-[450px] lg:w-[480px] shrink-0 snap-start [content-visibility:auto] [contain-intrinsic-size:auto_352px] text-left rounded-3xl p-5 border-2 transition-[border-color,box-shadow,background-color] duration-300 flex flex-col gap-3 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4458BA] ${
         isSelected
           ? "bg-white border-[#4458BA] shadow-[0_22px_40px_-22px_rgba(68,88,186,0.75)] ring-4 ring-[#9CC4EA]/35"
           : "bg-white/95 border-slate-200/90 hover:border-[#6577CB] hover:shadow-[0_18px_34px_-26px_rgba(20,28,71,0.5)]"
@@ -778,16 +778,13 @@ const CatalogCard: React.FC<{
     >
       <RippleLayer ripples={ripples} color="rgba(68,88,186,0.16)" />
       {isSelected && pulseKey > 0 && (
-        <motion.span
+        <span
           key={`shine-${pulseKey}`}
           aria-hidden
-          initial={{ x: "-130%" }}
-          animate={{ x: "260%" }}
-          transition={{ duration: 1.1, ease: [0.45, 0, 0.2, 1] }}
-          className="pointer-events-none absolute inset-y-0 -left-1/4 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-[#9CC4EA]/35 to-transparent z-[1]"
+          className="zf-card-shine pointer-events-none absolute inset-y-0 -left-1/4 w-1/3 bg-gradient-to-r from-transparent via-[#9CC4EA]/35 to-transparent z-[1]"
         />
       )}
       <div className="relative z-[2] flex flex-col gap-3 flex-1">{children(isSelected)}</div>
-    </motion.div>
+    </div>
   );
 };

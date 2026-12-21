@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { FlightRoutes, type FlightRoute } from "./FlightRoutes";
 
+const LINES_URL = `${import.meta.env.BASE_URL}assets/bg/latar-garis.svg`;
+
 /* Rute terbang putus-putus. Rute dengan `plane` punya pesawat kecil yang terbang di atasnya. */
 const HERO_ROUTES: FlightRoute[] = [
   { d: "M-40 360 C 260 140, 520 120, 760 210 S 1240 420, 1500 150", plane: true, duration: 20, delay: -4 },
@@ -33,11 +35,22 @@ export const LandingBackdrop: React.FC = () => {
       cancelIdleCallback?: (id: number) => void;
     };
     let idle = 0;
+    let alive = true;
+    // Gambar diunduh & disiapkan dulu, baru dimunculkan, supaya memudarnya mulus dari awal
+    // (tidak tiba-tiba "loncat" saat gambar selesai dimuat di tengah animasi).
+    const show = () => {
+      const img = new Image();
+      img.src = LINES_URL;
+      const reveal = () => alive && setLinesOn(true);
+      if (img.decode) img.decode().then(reveal, reveal);
+      else img.onload = img.onerror = reveal;
+    };
     const t = window.setTimeout(() => {
-      if (w.requestIdleCallback) idle = w.requestIdleCallback(() => setLinesOn(true), { timeout: 1500 });
-      else setLinesOn(true);
+      if (w.requestIdleCallback) idle = w.requestIdleCallback(show, { timeout: 1500 });
+      else show();
     }, 1500);
     return () => {
+      alive = false;
       window.clearTimeout(t);
       if (idle) w.cancelIdleCallback?.(idle);
     };
@@ -54,8 +67,8 @@ export const LandingBackdrop: React.FC = () => {
 
     {/* Garis-garis peta cuaca (isobar), satu gambar SVG ringan yang tersambung mulus saat diulang */}
     <div
-      className={`zf-lines absolute inset-0 transition-opacity duration-1000 ${linesOn ? "opacity-100" : "opacity-0"}`}
-      style={linesOn ? { backgroundImage: `url(${import.meta.env.BASE_URL}assets/bg/latar-garis.svg)` } : undefined}
+      className={`zf-lines absolute inset-0 transition-opacity duration-[2500ms] ease-out ${linesOn ? "opacity-100" : "opacity-0"}`}
+      style={linesOn ? { backgroundImage: `url(${LINES_URL})` } : undefined}
     />
 
     {/* Jalur terbang dengan pesawat yang terbang mengikutinya */}

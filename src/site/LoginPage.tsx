@@ -4,6 +4,7 @@ import { ArrowLeft, Eye, EyeOff, KeyRound, Loader2, LockKeyhole, UserRound } fro
 import { Brand } from "./Brand";
 import { mascotSrc } from "./Elzo";
 import { DEMO_ACCOUNT, verifyTechnician } from "./auth";
+import { LinesBackdrop } from "./LinesBackdrop";
 
 interface LoginPageProps {
   onSuccess: (displayName: string, role: string) => void;
@@ -124,8 +125,10 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess, onBack }) => {
         initial={{ opacity: 0, y: 24, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.8, ease }}
-        className="relative w-full max-w-[1320px] min-h-[calc(100vh-24px)] sm:min-h-[calc(100vh-48px)] lg:min-h-[min(860px,calc(100vh-64px))] rounded-[26px] overflow-hidden bg-[#E2E9F1] shadow-[0_40px_80px_-40px_rgba(20,28,71,0.55)]"
+        className="relative w-full max-w-[1320px] min-h-[calc(100vh-24px)] sm:min-h-[calc(100vh-48px)] lg:min-h-[min(860px,calc(100vh-64px))] rounded-[26px] overflow-hidden isolate bg-[#E2E9F1] shadow-[0_40px_80px_-40px_rgba(20,28,71,0.55)]"
       >
+        {/* Latar garis yang sama dengan beranda, di belakang formulir */}
+        <LinesBackdrop className="absolute inset-0 -z-10" delayMs={900} />
         {/* Foto langit (Foto 3, awan biru) dengan tepi gelombang aslinya; pesawat di lapisan terpisah */}
         <div className="absolute inset-y-0 -right-[6px] hidden lg:block" style={{ aspectRatio: "1676 / 1956" }}>
           <motion.img

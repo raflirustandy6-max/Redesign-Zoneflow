@@ -97,7 +97,15 @@ export const ELZO_DEFS = DEFS;
 // ---------- 2. setRot / setPos: memutar di data-pivot, tanpa menggambar ulang ----------
 const st = new WeakMap();
 const S = (el) => { let s = st.get(el); if (!s) { const [px, py] = (el.getAttribute('data-pivot') || '0,0').split(',').map(Number); s = { px, py, r: 0, x: 0, y: 0, sx: 1, sy: 1, base: el.getAttribute('transform') || '' }; st.set(el, s); } return s; };
-const commit = (el) => { const s = S(el); el.setAttribute('transform', `${s.base} translate(${s.x.toFixed(2)} ${s.y.toFixed(2)}) rotate(${s.r.toFixed(2)} ${s.px} ${s.py}) translate(${s.px} ${s.py}) scale(${s.sx.toFixed(4)} ${s.sy.toFixed(4)}) translate(${-s.px} ${-s.py})`); };
+// Hemat kerja browser: selama pose() berjalan, perubahan dikumpulkan dulu lalu ditulis sekali
+// di akhir, dan atribut hanya ditulis bila nilainya benar-benar berubah.
+let batch = null;
+const write = (el) => { const s = S(el); const v = `${s.base} translate(${s.x.toFixed(2)} ${s.y.toFixed(2)}) rotate(${s.r.toFixed(2)} ${s.px} ${s.py}) translate(${s.px} ${s.py}) scale(${s.sx.toFixed(4)} ${s.sy.toFixed(4)}) translate(${-s.px} ${-s.py})`; if (s.last !== v) { s.last = v; el.setAttribute('transform', v); } };
+const commit = (el) => { if (batch) batch.add(el); else write(el); };
+// Bagian yang tidak tampil (mulut/mata/sayap cadangan) disembunyikan dengan display:none,
+// bukan hanya opacity 0, supaya filter bayangannya tidak ikut dihitung setiap frame.
+const shown = new WeakMap();
+const setVis = (el, on) => { if (!el || shown.get(el) === on) return; shown.set(el, on); el.setAttribute('opacity', on ? 1 : 0); el.style.display = on ? '' : 'none'; };
 export const setRot = (el, deg) => { if (!el) return; S(el).r = deg; commit(el); };
 export const setPos = (el, x, y) => { if (!el) return; const s = S(el); s.x = x; s.y = y; commit(el); };
 export const setScale = (el, sx, sy = sx) => { if (!el) return; const s = S(el); s.sx = sx; s.sy = sy; commit(el); };
@@ -124,6 +132,10 @@ export function bind(root, p = 'elzo') {
 // P: { x,y,tilt, breath, sx,sy, head, headY, turn, expr, blink(0..1), blinkL, blinkR, look:[x,y],
 //      wing:{l:[bahu,siku,tangan], r:[...]}, leg:{l:[pinggul,lutut,kaki,angkat], r:[...]} }
 export function pose(B, P) {
+  batch = new Set();
+  try { poseParts(B, P); } finally { const b = batch; batch = null; b.forEach(write); }
+}
+function poseParts(B, P) {
   const e = EXPR[P.expr || 'netral'];
   setPos(B.root, P.x || 0, P.y || 0); setRot(B.root, P.tilt || 0); setScale(B.root, P.sx || 1, P.sy || 1);
   setScale(B.torso, 1 - (P.breath || 0) * 0.008, 1 + (P.breath || 0) * 0.012);
@@ -141,18 +153,18 @@ export function pose(B, P) {
     setPos(B['lid-' + s], 0, lid * 40);
     setPos(B['lidlow-' + s], 0, -Math.max(e.low || 0, bl * 0.9) * 30);
     const shut = bl > 0.8, happy = e.happy && !shut;
-    B['eye-' + s].setAttribute('opacity', happy || shut ? 0 : 1); B['happy-' + s].setAttribute('opacity', happy ? 1 : 0);
-    B['shut-' + s].setAttribute('opacity', shut && !e.happy ? 1 : 0);
+    setVis(B['eye-' + s], !(happy || shut)); setVis(B['happy-' + s], happy);
+    setVis(B['shut-' + s], shut && !e.happy);
     setScale(B['eye-' + s], 1 + (P.expr === 'kaget' ? 0.1 : 0));
   }
   const [bl, br, by] = e.brow; setRot(B['brow-l'], bl); setRot(B['brow-r'], br); setPos(B['brow-l'], 0, by + (P.browY || 0)); setPos(B['brow-r'], 0, by + (P.browY || 0));
-  const m = P.mouth || e.mouth; for (const [k, el] of B.mouths) el.setAttribute('opacity', k === m ? 1 : 0);
+  const m = P.mouth || e.mouth; for (const [k, el] of B.mouths) setVis(el, k === m);
   // sayap (3 ruas) — salinan depan dipakai saat sayap terangkat melewati kepala/badan
   const W = P.wing || {};
   for (const s of ['l', 'r']) {
     const [a = 0, f = 0, h = 0] = W[s] || []; const front = a > 55;
     for (const L2 of ['b', 'f']) { setRot(B[`${L2}-wing-${s}`], a); setRot(B[`${L2}-forearm-${s}`], f); setRot(B[`${L2}-hand-${s}`], h); }
-    B[`b-wing-${s}`].setAttribute('opacity', front ? 0 : 1); B[`f-wing-${s}`].setAttribute('opacity', front ? 1 : 0);
+    setVis(B[`b-wing-${s}`], !front); setVis(B[`f-wing-${s}`], front);
   }
   // kaki (3 ruas). Lutut hanya menekuk ke belakang (di tampak depan: kaki naik & memendek)
   const G = P.leg || {};

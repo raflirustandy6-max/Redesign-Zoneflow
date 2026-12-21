@@ -5,7 +5,8 @@
 
 import React, { useState, useMemo, useCallback, useRef, useEffect, Suspense, lazy } from "react";
 import { Sidebar, NavTab } from "./components/Sidebar";
-import { InfoModal } from "./components/InfoModal";
+const loadInfoModal = () => import("./components/InfoModal");
+const InfoModal = lazy(() => loadInfoModal().then((m) => ({ default: m.InfoModal })));
 import { ElzoHelperButton } from "./site/Elzo";
 import { DemoSessionInfo } from "./components/DemoLoginView";
 import { LandingPage } from "./site/LandingPage";
@@ -32,12 +33,13 @@ const preloadTechnicianViews = () => {
 };
 import {
   AIRCRAFT_LAYOUTS,
-  AircraftLayoutConfig,
   BASE_SEED,
-  AzboOptimizationSummary,
   computeDeterministicBaggageCount,
-  runAzboV2EvaluationViaBackend,
-} from "./simulation/engine";
+} from "./simulation/aircraftLayouts";
+import type { AircraftLayoutConfig } from "./simulation/aircraftLayouts";
+import type { AzboOptimizationSummary } from "./simulation/engine";
+// Mesin simulasi (besar) baru diunduh saat dibutuhkan, tidak ikut membebani beranda.
+const loadEngine = () => import("./simulation/engine");
 
 const DEMO_SESSION_STORAGE_KEY = "zoneflow_demo_session_v3";
 
@@ -134,7 +136,11 @@ export default function App() {
   // Unduh halaman teknisi sejak halaman login dibuka, dan siapkan mesin simulasi
   // di latar belakang begitu teknisi sudah masuk.
   useEffect(() => {
-    if (route === "login" || demoSession) preloadTechnicianViews();
+    if (route === "login" || demoSession) {
+      preloadTechnicianViews();
+      void loadEngine();
+      void loadInfoModal();
+    }
     if (demoSession) warmUpAzboPyodide();
   }, [route, demoSession]);
 
@@ -199,6 +205,7 @@ export default function App() {
     setEvaluationProgressPercent(4);
 
     try {
+      const { runAzboV2EvaluationViaBackend } = await loadEngine();
       const summary = await runAzboV2EvaluationViaBackend({
         layout: selectedLayout,
         baggagePercent: bagPct,
@@ -391,10 +398,14 @@ export default function App() {
       {/* Modal Integritas Sumber Data & Batasan Ilmiah */}
       <ElzoHelperButton onClick={() => setIsInfoModalOpen(true)} />
 
-      <InfoModal
-        isOpen={isInfoModalOpen}
-        onClose={() => setIsInfoModalOpen(false)}
-      />
+      {isInfoModalOpen && (
+        <Suspense fallback={null}>
+          <InfoModal
+            isOpen={isInfoModalOpen}
+            onClose={() => setIsInfoModalOpen(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

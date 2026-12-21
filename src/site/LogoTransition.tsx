@@ -8,7 +8,7 @@ const ease = [0.22, 1, 0.36, 1] as const;
  * (gaya intro), garis progres, lalu memudar memperlihatkan panel teknisi.
  */
 export const LogoTransition: React.FC<{ name: string; onDone: () => void }> = ({ name, onDone }) => {
-  const icon = `${import.meta.env.BASE_URL}assets/zoneflow-logo-icon.png`;
+  const icon = `${import.meta.env.BASE_URL}assets/zoneflow-logo-icon.webp`;
   useEffect(() => {
     const t = window.setTimeout(onDone, 2300);
     return () => window.clearTimeout(t);
@@ -27,20 +27,18 @@ export const LogoTransition: React.FC<{ name: string; onDone: () => void }> = ({
     >
       <div className="flex items-center gap-5">
         <div className="relative" style={{ height: 64, width: 64 * (496 / 386) }}>
-          <motion.img
+          {/* Animasi CSS (dikerjakan GPU), bukan dihitung JavaScript tiap frame */}
+          <img
             src={icon}
             alt=""
-            initial={{ opacity: 0, scale: 0.7, filter: "blur(12px)" }}
-            animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }}
-            transition={{ duration: 0.8, delay: 0.1, ease }}
-            className="absolute inset-0 w-full h-full object-contain"
+            className="zf-icon-in absolute inset-0 w-full h-full object-contain"
+            style={{ animationDelay: "0.1s", animationDuration: "0.8s" }}
           />
-          <motion.div
-            initial={{ backgroundPosition: "-150% 0" }}
-            animate={{ backgroundPosition: "250% 0" }}
-            transition={{ duration: 1, delay: 0.5, ease: "easeInOut" }}
-            className="absolute inset-0"
+          <div
+            className="zf-sweep absolute inset-0"
             style={{
+              animationDelay: "0.5s",
+              animationDuration: "1s",
               backgroundImage: "linear-gradient(105deg, transparent 35%, rgba(255,255,255,0.85) 50%, transparent 65%)",
               backgroundSize: "200% 100%",
               backgroundRepeat: "no-repeat",
@@ -56,15 +54,13 @@ export const LogoTransition: React.FC<{ name: string; onDone: () => void }> = ({
         </div>
         <span className="flex zf-wordmark text-[42px] leading-none">
           {"ZoneFlow".split("").map((ch, i) => (
-            <motion.span
+            <span
               key={i}
-              initial={{ opacity: 0, y: 8, filter: "blur(8px)" }}
-              animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-              transition={{ duration: 0.5, delay: 0.45 + i * 0.05, ease }}
-              className="zf-metal-light inline-block"
+              className="zf-letter-in zf-metal-light inline-block"
+              style={{ animationDelay: `${(0.45 + i * 0.05).toFixed(2)}s`, animationDuration: "0.5s" }}
             >
               {ch}
-            </motion.span>
+            </span>
           ))}
         </span>
       </div>

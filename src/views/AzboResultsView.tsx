@@ -237,7 +237,7 @@ export const AzboResultsView: React.FC<AzboResultsViewProps> = ({
             pose="terbang"
             autoHide={false}
             className="pt-2"
-            message={<>Sedang menguji 12 metode boarding<span className="zf-dots" /></>}
+            message={<>Sedang menguji 12 metode boarding<span className="zf-typing" /></>}
           />
         ) : (
           !runError && (

@@ -1,5 +1,4 @@
 import React, { useCallback, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
 
 interface RippleItem {
   id: number;
@@ -34,15 +33,11 @@ export const RippleLayer: React.FC<{ ripples: RippleItem[]; color?: string }> = 
   color = "rgba(255,255,255,0.45)",
 }) => (
   <span aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
-    <AnimatePresence>
+    {/* Animasi CSS (transform + opacity, dikerjakan GPU) */}
       {ripples.map((r) => (
-        <motion.span
+        <span
           key={r.id}
-          initial={{ scale: 0, opacity: 0.9 }}
-          animate={{ scale: 1, opacity: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-          className="absolute rounded-full"
+          className="zf-ripple absolute rounded-full"
           style={{
             left: r.x - r.size / 2,
             top: r.y - r.size / 2,
@@ -52,6 +47,5 @@ export const RippleLayer: React.FC<{ ripples: RippleItem[]; color?: string }> = 
           }}
         />
       ))}
-    </AnimatePresence>
   </span>
 );

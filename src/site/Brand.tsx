@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { motion } from "motion/react";
 
 interface BrandProps {
@@ -10,6 +10,32 @@ interface BrandProps {
   /** Mainkan animasi masuk ala intro: ikon muncul dari blur, tulisan terungkap dari kiri. */
   animated?: boolean;
   delay?: number;
+}
+
+/**
+ * Kilau logam yang menyapu logo: berjalan 1,5 detik lalu berhenti, diulang tiap 5,5 detik.
+ * Di antara kilau, browser tidak mengerjakan apa pun untuk logo (dulu animasi CSS tanpa henti
+ * membuat logo digambar ulang di setiap frame, ±25% kerja prosesor HP di halaman teknisi).
+ */
+function useLogoShine(textRef: React.RefObject<HTMLElement | null>, shineRef: React.RefObject<HTMLElement | null>, shineText: boolean) {
+  useEffect(() => {
+    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const opts: KeyframeAnimationOptions = { duration: 1540, easing: "ease-in-out" };
+    const run = () => {
+      if (document.hidden) return;
+      if (shineText) textRef.current?.animate?.([{ backgroundPosition: "160% 0, 0 0" }, { backgroundPosition: "-60% 0, 0 0" }], opts);
+      shineRef.current?.animate?.([{ backgroundPosition: "160% 0" }, { backgroundPosition: "-60% 0" }], opts);
+    };
+    let iv = 0;
+    const first = window.setTimeout(() => {
+      run();
+      iv = window.setInterval(run, 5500);
+    }, 600);
+    return () => {
+      window.clearTimeout(first);
+      window.clearInterval(iv);
+    };
+  }, [shineText, textRef, shineRef]);
 }
 
 /** Logo ZoneFlow: simbol + tulisan, mengikuti gaya wordmark referensi Foto 1. */
@@ -39,18 +65,22 @@ export const Brand: React.FC<BrandProps> = ({
   const icon = `${import.meta.env.BASE_URL}assets/zoneflow-logo-icon.webp`;
   const text = tone === "dark" ? "zf-metal-dark" : "zf-metal-light";
   const sub = tone === "dark" ? "text-muted" : "text-white/70";
+  const textRef = useRef<HTMLSpanElement>(null);
+  const shineRef = useRef<HTMLSpanElement>(null);
+  useLogoShine(textRef, shineRef, tone === "dark");
   return (
     <span className={`inline-flex items-center gap-2.5 select-none ${className}`}>
       <motion.span className="relative inline-block" {...iconMotion}>
         <img ref={iconRef} src={icon} alt="" className="h-9 w-auto object-contain" />
         <span
+          ref={shineRef}
           className="zf-icon-shine absolute inset-0"
           style={{ WebkitMaskImage: `url(${icon})`, maskImage: `url(${icon})` }}
           aria-hidden
         />
       </motion.span>
       <motion.span className="flex flex-col leading-none" {...textMotion}>
-        <span className={`zf-wordmark text-[23px] leading-[1.05] ${text}`}>ZoneFlow</span>
+        <span ref={textRef} className={`zf-wordmark text-[23px] leading-[1.05] ${text}`}>ZoneFlow</span>
         <span className={`mt-1 text-[10px] font-medium tracking-[0.02em] ${sub}`}>{subtitle}</span>
       </motion.span>
     </span>

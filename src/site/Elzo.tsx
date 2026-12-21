@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ElzoRig } from "./elzo-rig/ElzoRig";
 
 /** Berapa lama Elzo tampil sebelum menghilang sendiri (agar tampilan tetap profesional). */
 export const ELZO_SHOW_MS = 6000;
@@ -21,12 +22,6 @@ const hideTransition = { duration: 0.45, ease: [0.4, 0, 0.2, 1] as const };
 export const mascotSrc = (name: string) => `${import.meta.env.BASE_URL}assets/mascot/${name}`;
 
 type StatusPose = "terbang" | "kosong" | "rayakan";
-
-const POSE_FILE: Record<StatusPose, string> = {
-  terbang: "elzo-terbang.svg",
-  kosong: "elzo-kosong.svg",
-  rayakan: "elzo-rayakan.svg",
-};
 
 const POSE_ALT: Record<StatusPose, string> = {
   terbang: "Elzo terbang menunggu simulasi selesai",
@@ -91,13 +86,11 @@ export const ElzoStatus: React.FC<{
         transition={{ type: "spring", stiffness: 260, damping: 14 }}
         className={`shrink-0 ${imgClassName}`}
       >
-        {/* Gerak di lapisan GPU sendiri, bayangan di gambar yang diam (tidak digambar ulang tiap frame). */}
-        <motion.div {...(reduce ? {} : loop)} className="origin-bottom will-change-transform">
-          <img
-            src={mascotSrc(POSE_FILE[pose])}
-            alt={POSE_ALT[pose]}
-            className="block w-full h-auto drop-shadow-[0_10px_12px_rgba(20,28,71,0.22)]"
-          />
+        <motion.div
+          {...(reduce || pose !== "terbang" ? {} : loop)}
+          className="block w-full origin-bottom drop-shadow-[0_10px_12px_rgba(20,28,71,0.22)]"
+        >
+          <ElzoRig mode={pose} title={POSE_ALT[pose]} />
         </motion.div>
       </motion.div>
       <ElzoBubble tone={bubbleTone} className="max-w-[230px]">
@@ -115,7 +108,6 @@ export const ElzoStatus: React.FC<{
  * di layar kecil panduan tetap bisa dibuka lewat tombol info di header.
  */
 export const ElzoHelperButton: React.FC<{ onClick: () => void }> = ({ onClick }) => {
-  const reduce = useReducedMotion();
   const visible = useElzoVisible(ELZO_SHOW_MS, 800);
   return (
     <AnimatePresence>
@@ -135,13 +127,7 @@ export const ElzoHelperButton: React.FC<{ onClick: () => void }> = ({ onClick })
         Tanya Elzo
       </span>
       <span className="block w-[52px] h-[52px] sm:w-16 sm:h-16 rounded-full overflow-hidden border-[3px] border-white bg-[radial-gradient(circle_at_35%_30%,#8ACDFB,#3BA3F0_60%,#1E7FD2)] shadow-[0_10px_24px_-6px_rgba(20,40,90,0.45)] transition-transform group-hover:scale-105 group-active:scale-95">
-        <motion.img
-          src={mascotSrc("elzo-kepala.svg")}
-          alt=""
-          animate={reduce ? undefined : { y: [0, -3, 0] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
-          className="block w-full h-full will-change-transform"
-        />
+        <ElzoRig mode="kepala" startDelayMs={800} className="block w-full h-full" />
       </span>
     </motion.button>
     )}

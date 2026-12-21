@@ -5,6 +5,7 @@
 
 import React, { useState, useMemo, useCallback, useRef, useEffect, Suspense, lazy } from "react";
 import { Sidebar, NavTab } from "./components/Sidebar";
+import { LinesBackdrop } from "./site/LinesBackdrop";
 const loadInfoModal = () => import("./components/InfoModal");
 const InfoModal = lazy(() => loadInfoModal().then((m) => ({ default: m.InfoModal })));
 import { ElzoHelperButton } from "./site/Elzo";
@@ -269,7 +270,9 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-white text-slate-800 flex flex-col font-sans selection:bg-[#9CC4EA] selection:text-slate-900">
+    <div className="relative isolate min-h-screen bg-white text-slate-800 flex flex-col font-sans selection:bg-[#9CC4EA] selection:text-slate-900">
+      {/* Latar garis yang sama dengan beranda, diam di belakang konten saat di-scroll */}
+      {panelReady && <LinesBackdrop className="fixed inset-0 -z-10 will-change-transform" />}
       {panelReady && (<>
       {/* Navigasi Kapsul Horizontal di Bagian Atas */}
       <Sidebar
